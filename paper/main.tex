@@ -31,11 +31,26 @@
 
 \title{Derivation-Aware Security Labels and Learned Inference Auditing for Access-Controlled Graph Retrieval-Augmented Generation}
 
-\author{\IEEEauthorblockN{Author Name(s) to be added}
-\IEEEauthorblockA{\textit{Department} \\
-\textit{Institution}\\
-City, Country \\
-email}
+\author{
+\IEEEauthorblockN{Viki Patil}
+\IEEEauthorblockA{\textit{A. P. Shah Institute of Technology}\\
+Thane, India \\
+vtpatil@apsit.edu.in}
+\and
+\IEEEauthorblockN{Sagar Mane}
+\IEEEauthorblockA{\textit{A. P. Shah Institute of Technology}\\
+Thane, India \\
+2310632@apsit.edu.in}
+\and
+\IEEEauthorblockN{Ramnarayan Maurya}
+\IEEEauthorblockA{\textit{A. P. Shah Institute of Technology}\\
+Thane, India \\
+23106119@apsit.edu.in}
+\and
+\IEEEauthorblockN{Sarvesh Bhartu}
+\IEEEauthorblockA{\textit{A. P. Shah Institute of Technology}\\
+Thane, India \\
+23106059@apsit.edu.in}
 }
 
 \maketitle
@@ -49,19 +64,19 @@ retrieval-augmented generation, knowledge graphs, multilevel security, inference
 \end{IEEEkeywords}
 
 \section{Introduction}
-Graph retrieval-augmented generation (graph RAG) systems such as Zep~\cite{rasmussen2025zep} and HybridRAG~\cite{sarmah2024hybridrag} answer questions from a knowledge graph and a vector index. In an enterprise, records carry sensitivity labels and users carry clearances. Privacy studies show that RAG stores leak through retrieval~\cite{zeng2024good} and that graph RAG is especially exposed to extraction of entities and relations~\cite{liu2025graphrag}. Defences so far filter stored items by role~\cite{lorenzo2025arbiter,kethavath2026rbac} or re-check authorization where vector seeds expand into the graph~\cite{thornton2026pivot}.
+Graph retrieval-augmented generation (graph RAG) systems answer questions from a knowledge graph and a vector index. In an enterprise, records carry sensitivity labels and users carry clearances. Privacy studies show that RAG stores leak through retrieval~\cite{zeng2024good} and that graph RAG is especially exposed to extraction of entities and relations~\cite{liu2025graphrag}. Defences so far filter stored items by role~\cite{lorenzo2025arbiter,kethavath2026rbac} or re-check authorization where vector seeds expand into the graph~\cite{thornton2026pivot}.
 
-We studied MnemoGraph, a FastAPI graph memory system that uses FalkorDB, Qdrant and a Groq-hosted LLM. Reading its code showed two gaps that item-level filtering leaves open. (i) The system \emph{creates} facts: every ingested edge, every edge written by an inference rule, and every vector text rendered from a node's neighbourhood. None of them carried a label. (ii) Even with perfect filtering, a user can \emph{infer} a hidden value from visible facts. This is the classic inference problem of multilevel databases~\cite{farkas2002inference}, which has been proposed as a target for machine learning~\cite{thuraisingham2025inference} but has not been measured inside graph RAG.
+We studied MnemoGraph, a FastAPI graph memory system that uses FalkorDB, Qdrant and a Groq-hosted LLM. Reading its code showed two gaps that item-level filtering leaves open. (i) The system \emph{creates} facts: every ingested edge, every edge written by an inference rule, and every vector text rendered from a node's neighbourhood. None of them carried a label. (ii) Even with perfect filtering, a user can \emph{infer} a hidden value from visible facts. This is the classic inference problem of multilevel databases, which has been proposed as a target for machine learning~\cite{thuraisingham2025inference} but has not been measured inside graph RAG.
 
 \textbf{Contributions.} We make exactly two:
 \begin{enumerate}
 \item \textbf{C1, derivation-aware security labels}: lattice-join labels for every derived edge and rule output, polyinstantiated (per-level) vector views, and label checks on every retrieval path.
 \item \textbf{C3, learned inference audit with label repair}\footnote{The numbering follows the project history; an earlier answer-level contribution (C2) was removed.}: text, structure and graph attackers trained on the clearance view measure the inference advantage of each protected attribute, and a greedy search raises the fewest schema-level labels that bring every attacker under a threshold. C1 then enforces the repaired policy.
 \end{enumerate}
-The lattice, join and polyinstantiation ideas are decades old~\cite{denning1976lattice,bell1976secure,jajodia1991mls}, and the attackers are standard models. Our claims concern their application to derived facts and clearance views in graph RAG, measured end to end.
+The lattice, join and polyinstantiation ideas are decades old~\cite{denning1976lattice}, and the attackers are standard models. Our claims concern their application to derived facts and clearance views in graph RAG, measured end to end.
 
 \section{Related Work}
-Table~\ref{tab:related} positions the contributions. Thornton~\cite{thornton2026pivot} is closest to C1: it shows that vector seeds pivot into sensitive graph neighbourhoods and fixes this by authorizing at the expansion boundary. C1 shares that query-time check and adds labels for facts the system derives and for neighbourhood embeddings. Learned inference attacks exist for deleted knowledge-graph edges~\cite{bouguerra2026link}, knowledge-graph-embedding recommenders~\cite{hayder2026kge} and relational HR data~\cite{ayamga2026biba}, and transformer classifiers label a document from its own text~\cite{saricicek2026sachn}. None of them evaluates attackers on the clearance view of a graph RAG store or turns the result into labels that retrieval enforces.
+Table~\ref{tab:related} positions the contributions. Thornton~\cite{thornton2026pivot} is closest to C1: it shows that vector seeds pivot into sensitive graph neighbourhoods and fixes this by authorizing at the expansion boundary. C1 shares that query-time check and adds labels for facts the system derives and for neighbourhood embeddings. Learned inference attacks exist for deleted knowledge-graph edges~\cite{bouguerra2026link}, knowledge-graph-embedding recommenders~\cite{hayder2026kge} and relational HR data~\cite{ayamga2026biba}. None of them evaluates attackers on the clearance view of a graph RAG store or turns the result into labels that retrieval enforces.
 
 \begin{table}[t]
 \caption{Comparison with existing research (\yes\ = addressed, p = partly, \no\ = not addressed), based on each paper's reported method}
@@ -80,14 +95,13 @@ Liu et al.~\cite{liu2025graphrag} & \no & \no & p & p & p & \yes \\
 Bouguerra et al.~\cite{bouguerra2026link} & \no & \no & \no & \yes & \no & \no \\
 Ayamga et al.~\cite{ayamga2026biba} & \no & \no & \no & \no & \yes & \no \\
 Hayder~\cite{hayder2026kge} & \no & \no & \no & \yes & \yes & \no \\
-SACHN~\cite{saricicek2026sachn} & \no & \no & \yes & \no & \no & \no \\
 \textbf{This work (C1+C3)} & \yes & \yes & \yes & \yes & \yes & \yes \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{System and Threat Model}
-Fig.~\ref{fig:arch} shows MnemoGraph with both contributions. Records are written through one repository path, inference rules IR-06/07/10 add edges (for example \texttt{CAUSED\_RECURRENCE}), and an indexer embeds a text rendering of each node and its one-hop neighbours with \texttt{bge-small-en-v1.5}~\cite{xiao2023cpack}. Queries are routed to FACTUAL, RELATIONAL or CAUSAL retrieval. In the shipped code, clearance was taken from the request body and checked only on the first vector hit of FACTUAL queries.
+Fig.~\ref{fig:arch} shows MnemoGraph with both contributions. Records are written through one repository path, inference rules IR-06/07/10 add edges (for example \texttt{CAUSED\_RECURRENCE}), and an indexer embeds a text rendering of each node and its one-hop neighbours with \texttt{bge-small-en-v1.5}. Queries are routed to FACTUAL, RELATIONAL or CAUSAL retrieval. In the shipped code, clearance was taken from the request body and checked only on the first vector hit of FACTUAL queries.
 
 \emph{Threat model.} An authenticated user at clearance $c$ issues arbitrary questions. The user wins by learning (a) any fact labelled above $c$ that reaches the LLM context (\emph{exposure}) or (b) a protected attribute value predicted from authorized facts better than chance (\emph{inference}). We do not model timing side channels, prompt injection or compromised servers.
 
@@ -126,7 +140,7 @@ Fig.~\ref{fig:arch} shows MnemoGraph with both contributions. Records are writte
 \end{figure*}
 
 \section{C1: Derivation-Aware Security Labels}
-Let $(\mathcal{L},\preceq)$ be the chain Public $\prec$ Internal $\prec$ Confidential $\prec$ Restricted with join $\lub$ (maximum). A clearance $c$ may read label $\ell$ iff $\ell \preceq c$~\cite{bell1976secure}. For an edge $e=(u,r,v)$ written from source document $d_e$, and for a fact $f$ produced by an inference rule from premises $\Pi(f)$,
+Let $(\mathcal{L},\preceq)$ be the chain Public $\prec$ Internal $\prec$ Confidential $\prec$ Restricted with join $\lub$ (maximum). A clearance $c$ may read label $\ell$ iff $\ell \preceq c$~\cite{denning1976lattice}. For an edge $e=(u,r,v)$ written from source document $d_e$, and for a fact $f$ produced by an inference rule from premises $\Pi(f)$,
 \begin{align}
 \lambda(e) &= \lambda_0(e) \lub \lambda(u) \lub \lambda(v) \lub \lambda(d_e), \label{eq:edge}\\
 \lambda(f) &= \textstyle\bigsqcup_{p\in\Pi(f)} \lambda(p). \label{eq:rule}
@@ -245,7 +259,7 @@ Labels (P0) & Public 22, Internal 209, Confidential 206, Restricted 9 nodes\\
 
 \textbf{Label policies.} The dataset has no labels, so we defined them. P0 (record level, used for C1) makes negative decisions, ineffective actions, all role changes and post-incident reviews Confidential and confirmed root causes Restricted. Under P0 a record's label depends on its secret value. P1 (attribute level) keeps those records Internal and labels only the secret fields Confidential. P1+R is P1 after the C3 repair.
 
-\textbf{Benchmark and baselines.} 35 leak probes ask an Internal user for above-clearance facts (root causes 9, confidential documents 8, negative decisions 8, ineffective actions 6, HR reasons 4) and 35 utility questions ask for Internal facts. To isolate retrieval and keep runs deterministic, the scored answer is the exact context sent to the LLM. A leak is an identifier or technical token of a hidden object that appears in no visible text, or three distinctive words of its hidden text. Baselines: \emph{as shipped} (B0); \emph{node labels only} (A1), the item-labelling design of prior RAG access control, implemented as C1's query filters over the unlabelled graph; and C1. Configurations answer the same questions, so we use exact McNemar tests~\cite{mcnemar1947} on paired outcomes and Wilson intervals for rates. Repair baselines are no repair, raising all 35 candidate keys, 20 random draws of 4 keys (the greedy budget), and leave-one-out variants of the greedy repair.
+\textbf{Benchmark and baselines.} 35 leak probes ask an Internal user for above-clearance facts (root causes 9, confidential documents 8, negative decisions 8, ineffective actions 6, HR reasons 4) and 35 utility questions ask for Internal facts. To isolate retrieval and keep runs deterministic, the scored answer is the exact context sent to the LLM. A leak is an identifier or technical token of a hidden object that appears in no visible text, or three distinctive words of its hidden text. Baselines: \emph{as shipped} (B0); \emph{node labels only} (A1), the item-labelling design of prior RAG access control, implemented as C1's query filters over the unlabelled graph; and C1. Configurations answer the same questions, so we use exact McNemar tests on paired outcomes and Wilson intervals for rates. Repair baselines are no repair, raising all 35 candidate keys, 20 random draws of 4 keys (the greedy budget), and leave-one-out variants of the greedy repair.
 
 \begin{table}[t]
 \caption{C3 training pipeline: settings and rationale}
