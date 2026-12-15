@@ -69,6 +69,30 @@ class QueryClassifier:
         return "FACTUAL"
 
 
+from app.core.config import settings as _settings
+from app.services import security as sec_labels
+from app.services.answer_validation.claim_attributor import ClaimAttributor, Evidence
+
+
+def _dedupe_views(hits: list[dict[str, Any]], clearance: str) -> list[dict[str, Any]]:
+    """C1: keep, per entity, only the richest polyinstantiated view the clearance dominates."""
+    if not _settings.security_label_propagation:
+        return hits
+    best: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for h in hits:
+        p = h.get("payload", {})
+        if not sec_labels.dominates(clearance, p.get("classification")):
+            continue
+        key = str(p.get("entity_id") or p.get("document_id") or h.get("id"))
+        if key not in best:
+            order.append(key)
+            best[key] = h
+        elif sec_labels.rank(p.get("classification")) > sec_labels.rank(best[key].get("payload", {}).get("classification")):
+            best[key] = h
+    return [best[k] for k in order]
+
+
 class SecurityBoundaryEnforcer:
     """
     UKGOE Step 5.2: Absolute Security & RBAC Enforcement (INV-05).
@@ -133,6 +157,20 @@ class AnswerService:
         self.classifier = QueryClassifier()
         self.security = self.perm_resolver
         self.algo_router = GraphAlgorithmRouter(bfs_engine=None, path_engine=None, analytics=None)
+
+    def _lookup_labels(self, ids: list[str]) -> dict[str, str]:
+        """Server-side label lookup for graph node IDs (used by C2; never shown to the user)."""
+        clean = [str(i).replace("'", "") for i in ids if i]
+        if not clean:
+            return {}
+        try:
+            rows = self.falkordb.query(
+                "MATCH (n) WHERE n.id IN [" + ", ".join(f"'{i}'" for i in clean) + "] RETURN n.id, n.classification"
+            )
+            return {str(r[0]): sec_labels.normalize(r[1]) for r in rows if r}
+        except Exception as exc:
+            logger.debug(f"label lookup failed: {exc}")
+            return {}
 
     async def generate_answer(
         self,
@@ -231,7 +269,8 @@ class AnswerService:
         # Archetype A: FACTUAL (Qdrant Vector RAG + FalkorDB Subgraph Expansion)
         if intent == "FACTUAL":
             # 1. Vector RAG from Qdrant
-            hits = await self.vector_indexer.search(query=req.query, limit=req.limit)
+            hits = await self.vector_indexer.search(query=req.query, limit=req.limit * 2 if _settings.security_label_propagation else req.limit)
+            hits = _dedupe_views(hits, user_clearance)[: req.limit]
             for hit in hits:
                 payload = hit.get("payload", {})
                 classification = payload.get("classification", "Internal")
@@ -292,8 +331,8 @@ class AnswerService:
                     graph_query_used = f"""
                     MATCH (a)-[r]-(b)
                     WHERE a.id IN [{', '.join(clean_anchors)}] AND NOT b.id STARTS WITH 'dup_'
-                    RETURN labels(a)[0], a.id, coalesce(a.name, a.title, a.id), type(r), labels(b)[0], b.id, coalesce(b.name, b.title, b.id)
-                    LIMIT 20
+                    RETURN labels(a)[0], a.id, coalesce(a.name, a.title, a.id), type(r), labels(b)[0], b.id, coalesce(b.name, b.title, b.id), a.classification, r.classification, b.classification
+                    LIMIT {40 if _settings.security_label_propagation else 20}
                     """
                     try:
                         g_rows = self.falkordb.query(graph_query_used)
@@ -305,17 +344,25 @@ class AnswerService:
                                 keyword_cypher = f"""
                                 MATCH (a)-[r]-(b)
                                 WHERE ({where_or}) AND NOT b.id STARTS WITH 'dup_'
-                                RETURN labels(a)[0], a.id, coalesce(a.name, a.title, a.id), type(r), labels(b)[0], b.id, coalesce(b.name, b.title, b.id)
-                                LIMIT 20
+                                RETURN labels(a)[0], a.id, coalesce(a.name, a.title, a.id), type(r), labels(b)[0], b.id, coalesce(b.name, b.title, b.id), a.classification, r.classification, b.classification
+                                LIMIT {40 if _settings.security_label_propagation else 20}
                                 """
                                 kw_rows = self.falkordb.query(keyword_cypher)
                                 if kw_rows:
                                     g_rows = kw_rows
                                     graph_query_used = keyword_cypher
 
+                        kept = 0
                         for gr in g_rows:
                             if gr and len(gr) >= 7:
                                 lbl_a, id_a, nm_a, rel, lbl_b, id_b, nm_b = gr[0], gr[1], gr[2], gr[3], gr[4], gr[5], gr[6]
+                                # C1: triple-level check (both endpoints AND the edge's derived label).
+                                if _settings.security_label_propagation and len(gr) >= 10:
+                                    if not sec_labels.triple_authorized(user_clearance, gr[7], gr[8], gr[9]):
+                                        continue
+                                    kept += 1
+                                    if kept > 20:
+                                        break
                                 touched_entity_ids.extend([id_a, id_b])
                                 sources.append(SourceEvidence(
                                     entity_id=id_a,
@@ -341,7 +388,9 @@ class AnswerService:
 
         # Archetype B: RELATIONAL (Vector RAG Anchor + 2-Hop FalkorDB Traversal)
         elif intent == "RELATIONAL":
-            hits = await self.vector_indexer.search(query=req.query, limit=3)
+            hits = await self.vector_indexer.search(query=req.query, limit=6 if _settings.security_label_propagation else 3)
+            if _settings.security_label_propagation:
+                hits = _dedupe_views(hits, user_clearance)[:3]
             for hit in hits:
                 payload = hit.get("payload", {})
                 ent_id = payload.get("entity_id") or payload.get("document_id") or hit["id"]
@@ -359,10 +408,18 @@ class AnswerService:
             if anchor_id:
                 graph_query_used = f"""
                 MATCH (a {{id: '{anchor_id}'}})-[r1]-(b)-[r2]-(c)
-                RETURN a.id, type(r1), b.id, labels(b), type(r2), c.id, labels(c)
-                LIMIT 15
+                RETURN a.id, type(r1), b.id, labels(b), type(r2), c.id, labels(c),
+                       a.classification, r1.classification, b.classification, r2.classification, c.classification
+                LIMIT {40 if _settings.security_label_propagation else 15}
                 """
                 rows = self.falkordb.query(graph_query_used)
+                if _settings.security_label_propagation:
+                    rows = [
+                        r for r in rows
+                        if r and len(r) >= 12 and sec_labels.path_authorized(
+                            user_clearance, [r[7], r[9], r[11]], [r[8], r[10]]
+                        )
+                    ][:15]
                 for row in rows:
                     if row and len(row) >= 7:
                         b_id, b_lbls, c_id, c_lbls = row[2], row[3], row[5], row[6]
@@ -420,10 +477,13 @@ class AnswerService:
             # 2. FalkorDB multi-hop causal graph traversal
             graph_query_used = """
             MATCH path = (target)-[:CAUSED_BY|CAUSED_RECURRENCE*1..4]->(cause)
-            RETURN target.id, [node IN nodes(path) | node.id] AS path_nodes, [r IN relationships(path) | type(r)] AS path_rels, length(path) AS depth
+            RETURN target.id, [node IN nodes(path) | node.id] AS path_nodes, [r IN relationships(path) | type(r)] AS path_rels, length(path) AS depth,
+                   [node IN nodes(path) | node.classification] AS node_labels, [r IN relationships(path) | r.classification] AS rel_labels
             LIMIT 10
             """
             rows = self.falkordb.query(graph_query_used)
+            if _settings.security_label_propagation:
+                rows = [r for r in rows if r and len(r) >= 6 and sec_labels.path_authorized(user_clearance, r[4], r[5])]
             for row in rows:
                 if row and len(row) >= 4:
                     tgt_id, p_nodes, p_rels, depth = row[0], row[1], row[2], row[3]
@@ -737,6 +797,42 @@ class AnswerService:
                 )
 
         # =========================================================
+        # 3b. C2: CLEARANCE-BOUNDED CLAIM ATTRIBUTION
+        # =========================================================
+        claim_trace: list[dict[str, Any]] = []
+        attribution_summary: dict[str, Any] | None = None
+        if _settings.claim_attribution and sources:
+            try:
+                ev_ids = [s.entity_id for s in sources]
+                id_labels = self._lookup_labels(ev_ids)
+                evidence = [
+                    Evidence(
+                        idx=i,
+                        entity_id=s.entity_id,
+                        text=f"{s.label}: {s.excerpt}",
+                        label=id_labels.get(s.entity_id, "Internal"),
+                        graph_path=list(s.graph_path or []),
+                    )
+                    for i, s in enumerate(sources, 1)
+                ] + [
+                    Evidence(idx=len(sources) + j, entity_id=ins.rule_id, text=ins.finding, label="Internal")
+                    for j, ins in enumerate(insights, 1)
+                ]
+                attributor = ClaimAttributor(
+                    llm_client=self.llm_client,
+                    label_lookup=self._lookup_labels,
+                    use_llm=_settings.claim_attribution_use_llm,
+                )
+                attr = await attributor.attribute(req.query, answer_text, evidence, user_clearance)
+                answer_text = attr["answer_text"]
+                claim_trace = attr["trace"]
+                attribution_summary = attr["summary"]
+            except Exception as attr_err:
+                logger.warning(f"Claim attribution failed; withholding answer: {attr_err}")
+                answer_text = "I could not find enough authorized evidence to answer this safely."
+                attribution_summary = {"error": str(attr_err)}
+
+        # =========================================================
         # 4. EPISODIC MEMORY COMMIT (Graphiti via MemoryWriteService)
         # =========================================================
         unique_touched = list(set([t for t in touched_entity_ids if t]))
@@ -770,4 +866,6 @@ class AnswerService:
             timeline_events=timeline_events,
             decision_summaries=decision_summaries,
             forecast_result=forecast_result,
+            claim_trace=claim_trace,
+            attribution_summary=attribution_summary,
         )

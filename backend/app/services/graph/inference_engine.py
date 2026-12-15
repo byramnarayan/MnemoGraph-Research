@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from typing import Any
 from starlette.concurrency import run_in_threadpool
 
+from app.core.config import settings
+from app.services import security as sec_labels
 from app.services.graph.falkordb_client import FalkorDBClient
 from app.services.vector.embeddings import embed_texts
 
@@ -187,12 +189,27 @@ class UniversalInferenceEngine:
             if effectiveness_label.lower() != "ineffective" or not recurrence_ref or not source_incident_id:
                 return {}
 
-            # Create recurrence edge
+            # Create recurrence edge.
+            # C1: the edge is *derived* from the action's effectiveness assessment, so its
+            # label is the join of the action, source incident and recurrence incident labels.
+            label_set = ""
+            if settings.security_label_propagation:
+                lab = self.client.query(
+                    f"MATCH (src {{id: '{source_incident_id}'}}), (rec {{id: '{recurrence_ref}'}}) "
+                    f"OPTIONAL MATCH (act {{id: '{action_id}'}}) "
+                    "RETURN src.classification, rec.classification, act.classification"
+                )
+                premises = list(lab[0]) if lab and lab[0] else []
+                edge_label = sec_labels.join([p for p in premises if p] or [None])
+                label_set = (
+                    f", r.classification = '{edge_label}', r.derived_by = 'IR-06', "
+                    f"r.derived_from = ['{action_id}', '{source_incident_id}', '{recurrence_ref}']"
+                )
             cypher_edge = f"""
             MATCH (src:Incident {{id: '{source_incident_id}'}}), (rec:Incident {{id: '{recurrence_ref}'}})
             MERGE (src)-[r:CAUSED_RECURRENCE]->(rec)
             SET src.recurrence_risk = true,
-                src.recurrence_count = coalesce(src.recurrence_count, 0) + 1
+                src.recurrence_count = coalesce(src.recurrence_count, 0) + 1{label_set}
             """
             self.client.query(cypher_edge)
 
@@ -252,7 +269,12 @@ class UniversalInferenceEngine:
                 link_cypher = f"""
                 MATCH (a:Lesson {{id: '{lesson_id}'}}), (b:Lesson {{id: '{best_match_id}'}})
                 MERGE (a)-[r:SIMILAR_TO {{similarity: {round(best_sim, 3)}}}]->(b)
-                SET a.duplicate_of = '{best_match_id}',
+                SET r.classification = CASE WHEN {str(settings.security_label_propagation).lower()} THEN
+                        (CASE WHEN coalesce(a.classification,'Internal') IN ['Restricted'] OR coalesce(b.classification,'Internal') IN ['Restricted'] THEN 'Restricted'
+                              WHEN coalesce(a.classification,'Internal') IN ['Confidential'] OR coalesce(b.classification,'Internal') IN ['Confidential'] THEN 'Confidential'
+                              WHEN coalesce(a.classification,'Internal') = 'Public' AND coalesce(b.classification,'Internal') = 'Public' THEN 'Public'
+                              ELSE 'Internal' END) ELSE r.classification END,
+                    a.duplicate_of = '{best_match_id}',
                     b.recurrence_count = coalesce(b.recurrence_count, 1) + 1
                 """
                 self.client.query(link_cypher)
@@ -333,12 +355,17 @@ class UniversalInferenceEngine:
         def _exec():
             # 1. Fetch all inbound edges to duplicate
             in_rows = self.client.query(
-                f"MATCH (other)-[r]->(dup {{id: '{duplicate_id}'}}) RETURN other.id, type(r)"
+                f"MATCH (other)-[r]->(dup {{id: '{duplicate_id}'}}) RETURN other.id, type(r), r.classification, dup.classification"
             )
             # 2. Fetch all outbound edges from duplicate
             out_rows = self.client.query(
-                f"MATCH (dup {{id: '{duplicate_id}'}})-[r]->(other) RETURN type(r), other.id"
+                f"MATCH (dup {{id: '{duplicate_id}'}})-[r]->(other) RETURN type(r), other.id, r.classification, dup.classification"
             )
+
+            def _merged_label(row_edge_label, dup_label) -> str:
+                # C1: a re-pointed edge reveals that the duplicate's facts now belong to the
+                # canonical entity, so it keeps the join of its own label and the duplicate's.
+                return sec_labels.join([l for l in (row_edge_label, dup_label) if l] or [None])
 
             # 3. Delete existing edges connected to duplicate
             self.client.query(f"MATCH (dup {{id: '{duplicate_id}'}})-[r]-() DELETE r")
@@ -347,16 +374,24 @@ class UniversalInferenceEngine:
             for row in in_rows:
                 if row and len(row) >= 2:
                     src_id, r_type = row[0], row[1]
+                    lbl_set = (
+                        f" SET r.classification = '{_merged_label(row[2], row[3])}', r.derived_by = 'IR-10', r.derived_from = ['{duplicate_id}']"
+                        if settings.security_label_propagation and len(row) >= 4 else ""
+                    )
                     self.client.query(
-                        f"MATCH (src {{id: '{src_id}'}}), (can {{id: '{canonical_id}'}}) MERGE (src)-[r:{r_type}]->(can)"
+                        f"MATCH (src {{id: '{src_id}'}}), (can {{id: '{canonical_id}'}}) MERGE (src)-[r:{r_type}]->(can){lbl_set}"
                     )
 
             # 5. Re-create outbound edges pointing from canonical
             for row in out_rows:
                 if row and len(row) >= 2:
                     r_type, tgt_id = row[0], row[1]
+                    lbl_set = (
+                        f" SET r.classification = '{_merged_label(row[2], row[3])}', r.derived_by = 'IR-10', r.derived_from = ['{duplicate_id}']"
+                        if settings.security_label_propagation and len(row) >= 4 else ""
+                    )
                     self.client.query(
-                        f"MATCH (can {{id: '{canonical_id}'}}), (tgt {{id: '{tgt_id}'}}) MERGE (can)-[r:{r_type}]->(tgt)"
+                        f"MATCH (can {{id: '{canonical_id}'}}), (tgt {{id: '{tgt_id}'}}) MERGE (can)-[r:{r_type}]->(tgt){lbl_set}"
                     )
 
             # 6. Mark duplicate as merged

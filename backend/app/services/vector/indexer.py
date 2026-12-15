@@ -8,6 +8,8 @@ from typing import Any
 from starlette.concurrency import run_in_threadpool
 from qdrant_client.http.models import FieldCondition, Filter, MatchValue, PointStruct
 
+from app.core.config import settings
+from app.services import security as sec_labels
 from app.services.vector.embeddings import embed_query, embed_texts
 from app.services.vector.qdrant_client import QdrantService
 
@@ -322,6 +324,10 @@ class VectorIndexer:
         upserts as a Qdrant point with 1-hop graph neighbors.
         """
         meta = metadata or {}
+        if settings.security_label_propagation:
+            return await self._index_entity_polyinstantiated(
+                entity_id, entity_class, properties, meta, graph_neighbors or []
+            )
         rendered_text = self.chunker.render_entity(entity_class, properties, neighbors=graph_neighbors)
 
         def _index() -> str:
@@ -349,6 +355,61 @@ class VectorIndexer:
                 points=[point],
             )
             return point_id
+
+        return await run_in_threadpool(_index)
+
+    async def _index_entity_polyinstantiated(
+        self,
+        entity_id: str,
+        entity_class: str,
+        properties: dict[str, Any],
+        meta: dict[str, Any],
+        graph_neighbors: list[dict[str, Any]],
+    ) -> str:
+        """
+        C1: the rendered entity text mentions its graph neighbours, so it is a *derived* artefact.
+        Instead of one point whose text silently mixes labels, write one view per label level L
+        (classic multilevel-database polyinstantiation): view L renders only neighbours whose
+        label (node and edge) is <= L, and is stored with classification L. A reader sees the
+        richest view their clearance dominates; lower-cleared readers still get a useful view.
+        """
+        base = sec_labels.normalize(meta.get("classification"))
+        levels = sorted(
+            {base}
+            | {
+                sec_labels.join(base, n.get("classification"), n.get("edge_classification"))
+                for n in graph_neighbors
+            },
+            key=sec_labels.rank,
+        )
+
+        def _index() -> str:
+            first_id = ""
+            for lvl in levels:
+                visible = [
+                    n for n in graph_neighbors
+                    if sec_labels.dominates(lvl, sec_labels.join(n.get("classification"), n.get("edge_classification")))
+                ]
+                text = self.chunker.render_entity(entity_class, properties, neighbors=visible)
+                vector = embed_texts([text])[0]
+                point_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{entity_id}_0_{lvl}"))
+                view_meta = dict(meta, classification=lvl)
+                payload = self.build_15_field_payload(
+                    document_id=meta.get("document_id"),
+                    entity_id=entity_id,
+                    entity_class=entity_class,
+                    chunk_index=0,
+                    text=text,
+                    metadata=view_meta,
+                    graph_neighbors=visible,
+                )
+                payload["view_level"] = lvl
+                self.qdrant.client.upsert(
+                    collection_name=self.qdrant.collection_name,
+                    points=[PointStruct(id=point_id, vector=vector, payload=payload)],
+                )
+                first_id = first_id or point_id
+            return first_id
 
         return await run_in_threadpool(_index)
 

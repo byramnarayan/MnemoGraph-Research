@@ -82,6 +82,9 @@ class UKGOEAnswerResponse(BaseModel):
     timeline_events: list[dict[str, Any]] = Field(default_factory=list)
     decision_summaries: list[dict[str, Any]] = Field(default_factory=list)
     forecast_result: dict[str, Any] | None = None
+    # C2: clearance-bounded claim attribution
+    claim_trace: list[dict[str, Any]] = Field(default_factory=list)
+    attribution_summary: dict[str, Any] | None = None
 
 
 class AnswerResponse(BaseModel):

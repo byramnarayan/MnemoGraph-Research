@@ -72,6 +72,13 @@ class Settings(BaseSettings):
 
     frontend_url: str = "http://localhost:3000"
 
+    # Research contributions (feature flags so baselines can be run on the same code)
+    # C1: derivation-aware security labels on derived graph facts + label-checked retrieval
+    security_label_propagation: bool = True
+    # C2: clearance-bounded claim attribution of generated answers
+    claim_attribution: bool = True
+    claim_attribution_use_llm: bool = True
+
 
 settings = Settings()  # type: ignore[call-arg]
 

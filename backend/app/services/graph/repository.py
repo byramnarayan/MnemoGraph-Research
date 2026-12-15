@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from typing import Any
 from starlette.concurrency import run_in_threadpool
 
+from app.core.config import settings
+from app.services import security as sec_labels
 from app.services.graph.falkordb_client import FalkorDBClient
 from app.services.graph.schema import NodeLabel, RelationType
 
@@ -176,6 +178,24 @@ class GraphRepository:
             props["updated_at"] = now_iso
             if source_doc_id:
                 props["source_doc_id"] = source_doc_id
+
+            # C1: derivation-aware label. An edge reveals both endpoints and its source
+            # document, so its label is the join of all of them (never weaker).
+            if settings.security_label_propagation:
+                premise_labels = [props.get("classification")]
+                lab_rows = self.client.query(
+                    f"MATCH (a {{id: '{actual_from}'}}), (b {{id: '{actual_to}'}}) RETURN a.classification, b.classification"
+                )
+                if lab_rows and lab_rows[0]:
+                    premise_labels.extend(lab_rows[0][:2])
+                derived_from = [actual_from, actual_to]
+                if source_doc_id:
+                    doc_rows = self.client.query(f"MATCH (d {{id: '{source_doc_id}'}}) RETURN d.classification")
+                    if doc_rows and doc_rows[0]:
+                        premise_labels.append(doc_rows[0][0])
+                    derived_from.append(source_doc_id)
+                props["classification"] = sec_labels.join([l for l in premise_labels if l] or [None])
+                props["derived_from"] = derived_from
 
             prop_str = self._format_props(props)
             set_clause = f"SET r += {{{prop_str}}}" if prop_str else ""
