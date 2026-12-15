@@ -803,14 +803,22 @@ class AnswerService:
         attribution_summary: dict[str, Any] | None = None
         if _settings.claim_attribution and sources:
             try:
-                ev_ids = [s.entity_id for s in sources]
-                id_labels = self._lookup_labels(ev_ids)
+                # Recompute each evidence item's label from EVERY entity it mentions
+                # (anchor, IDs in the excerpt, nodes on its graph path), not just its anchor.
+                id_re = re.compile(r"\b[A-Z]{2,6}-\d{2,6}\b")
+                mentioned: list[set[str]] = []
+                for s in sources:
+                    ids = {s.entity_id} | set(id_re.findall(s.excerpt or ""))
+                    for step in s.graph_path or []:
+                        ids |= {str(v) for v in step.values() if isinstance(v, str) and id_re.fullmatch(v)}
+                    mentioned.append(ids)
+                id_labels = self._lookup_labels(sorted(set().union(*mentioned)))
                 evidence = [
                     Evidence(
                         idx=i,
                         entity_id=s.entity_id,
                         text=f"{s.label}: {s.excerpt}",
-                        label=id_labels.get(s.entity_id, "Internal"),
+                        label=sec_labels.join([id_labels[x] for x in mentioned[i - 1] if x in id_labels] or [None]),
                         graph_path=list(s.graph_path or []),
                     )
                     for i, s in enumerate(sources, 1)

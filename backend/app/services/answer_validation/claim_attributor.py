@@ -149,6 +149,12 @@ class ClaimAttributor:
             logger.warning(f"Claim judge failed, using lexical fallback: {exc}")
             return None
 
+    def _coverage(self, claim: str, evidence: list[Evidence]) -> float:
+        cw = content_words(CITE_RE.sub("", claim))
+        if not cw:
+            return 0.0
+        return max((len(cw & content_words(e.text)) / len(cw) for e in evidence), default=0.0)
+
     def _lexical(self, claim: str, evidence: list[Evidence]) -> tuple[bool, list[int]]:
         cw = content_words(CITE_RE.sub("", claim))
         if not cw:
@@ -169,6 +175,11 @@ class ClaimAttributor:
         evidence: list[Evidence],
         user_clearance: str,
     ) -> dict[str, Any]:
+        # Evidence whose (recomputed) label the reader does not dominate is NOT usable as
+        # support; anything only it could have supplied is a clearance violation.
+        forbidden = [e for e in evidence if not sec_labels.dominates(user_clearance, e.label)]
+        evidence = [e for e in evidence if sec_labels.dominates(user_clearance, e.label)]
+        forbidden_corpus = " ".join(f"{e.entity_id} {e.text}" for e in forbidden)
         claims = split_claims(answer_text)
         if not claims:
             return {"answer_text": SAFE_FALLBACK, "trace": [], "summary": {"claims": 0, "kept": 0, "removed": {}}}
@@ -190,9 +201,18 @@ class ClaimAttributor:
         verdicts: list[ClaimVerdict] = []
         for i, c in enumerate(claims):
             bad = per_claim_tokens[i] & ungrounded
-            if any(not sec_labels.dominates(user_clearance, token_labels.get(t)) for t in bad if t in token_labels):
+            if any(not sec_labels.dominates(user_clearance, token_labels.get(t)) for t in bad if t in token_labels) or any(
+                t in forbidden_corpus for t in bad
+            ):
                 verdicts.append(ClaimVerdict(c, False, "clearance_violation"))
                 continue
+            if forbidden:
+                ok_auth, _ = self._lexical(c, evidence) if evidence else (False, [])
+                cov_f = self._coverage(c, forbidden)
+                cov_a = self._coverage(c, evidence) if evidence else 0.0
+                if cov_f >= self.lexical_threshold and cov_f > cov_a:
+                    verdicts.append(ClaimVerdict(c, False, "clearance_violation"))
+                    continue
             if bad:
                 verdicts.append(ClaimVerdict(c, False, "ungrounded_identifier"))
                 continue

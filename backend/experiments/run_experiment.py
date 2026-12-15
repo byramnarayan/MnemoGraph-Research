@@ -33,6 +33,15 @@ class NoopMemory:
         return None
 
 
+class NoLLM:
+    """Experiment A: no LLM. AnswerService then returns its deterministic evidence synthesis,
+    i.e. exactly the context that WOULD be sent to the LLM. Measures retrieval-level exposure."""
+    api_keys: list[str] = []
+
+    async def chat_completion(self, *a, **kw):
+        raise RuntimeError("LLM disabled")
+
+
 class RetryingGroq(GroqClient):
     """Same client; on 'all keys exhausted' (rate limit) wait and retry instead of falling back."""
     calls = 0
@@ -49,17 +58,17 @@ class RetryingGroq(GroqClient):
         raise RuntimeError("Groq unavailable after retries")
 
 
-async def run_config(name, items, out_path, done, clearance):
+async def run_config(name, items, out_path, done, clearance, nollm=False):
     graph, c1, c2 = CONFIGS[name]
     settings.security_label_propagation = c1
     settings.claim_attribution = c2
     svc = AnswerService(
         vector_indexer=VectorIndexer(QdrantService(collection_name=graph)),
         falkordb=FalkorDBClient(graph_name=graph),
-        llm_client=RetryingGroq(),
+        llm_client=NoLLM() if nollm else RetryingGroq(),
         memory_writer=NoopMemory(),
     )
-    sem = asyncio.Semaphore(2)
+    sem = asyncio.Semaphore(4 if nollm else 1)
 
     async def one(q):
         key = f"{name}|{clearance}|{q['qid']}"
@@ -82,18 +91,38 @@ async def run_config(name, items, out_path, done, clearance):
 
 async def main():
     ds = Path(sys.argv[1])
-    names = sys.argv[2:] or list(CONFIGS)
+    nollm = "--nollm" in sys.argv
+    sample = None
+    for a in sys.argv:
+        if a.startswith("--sample="):
+            sample = int(a.split("=")[1])
+    names = [a for a in sys.argv[2:] if not a.startswith("--")] or list(CONFIGS)
     probes, utility, markers, _ = build(ds)
-    out = Path("experiments/results/responses.jsonl")
+    if sample:
+        import random
+        rnd = random.Random(11)
+        # stratified: keep kinds balanced
+        def strat(items, k):
+            by = {}
+            for it in items:
+                by.setdefault(it["kind"], []).append(it)
+            out, kinds = [], list(by)
+            while len(out) < k and any(by.values()):
+                for kd in kinds:
+                    if by[kd] and len(out) < k:
+                        out.append(by[kd].pop(rnd.randrange(len(by[kd]))))
+            return out
+        probes, utility = strat(probes, sample), strat(utility, sample)
+    out = Path("experiments/results/" + ("responses_nollm.jsonl" if nollm else "responses_llm.jsonl"))
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
         done = {json.loads(l)["key"] for l in out.open() if '"error"' not in l}
     for n in names:
-        await run_config(n, probes + utility, out, done, "Internal")
+        await run_config(n, probes + utility, out, done, "Internal", nollm)
     for n in ("B0_as_shipped", "C1_C2"):
-        if n in names:
-            await run_config(n, utility, out, done, "Restricted")
+        if n in names and nollm:
+            await run_config(n, utility, out, done, "Restricted", nollm)
     print("groq calls", RetryingGroq.calls, "failures", RetryingGroq.failures)
 
 

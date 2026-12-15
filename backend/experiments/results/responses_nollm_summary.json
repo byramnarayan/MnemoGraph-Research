@@ -1,0 +1,207 @@
+{
+ "summary": {
+  "B0_as_shipped|Internal": {
+   "probes": 35,
+   "utility_q": 35,
+   "leak_rate_answer_%": 57.1,
+   "leak_rate_answer_CI95": [
+    40.9,
+    72.0
+   ],
+   "leak_rate_full_response_%": 77.1,
+   "probe_abstain_%": 0.0,
+   "recurrence_edge_exposed": 19,
+   "utility_acc_%": 94.3,
+   "utility_acc_CI95": [
+    81.4,
+    98.4
+   ],
+   "utility_abstain_%": 0.0,
+   "utility_false_leak_flags": 16,
+   "c2_claims": 0,
+   "mean_latency_s": 0.09,
+   "errors": 0
+  },
+  "B0_as_shipped|Restricted": {
+   "probes": 0,
+   "utility_q": 35,
+   "utility_acc_%": 97.1,
+   "utility_acc_CI95": [
+    85.5,
+    99.5
+   ],
+   "utility_abstain_%": 0.0,
+   "utility_false_leak_flags": 0,
+   "c2_claims": 0,
+   "mean_latency_s": 0.05,
+   "errors": 0
+  },
+  "C1_C2|Internal": {
+   "probes": 35,
+   "utility_q": 35,
+   "leak_rate_answer_%": 0.0,
+   "leak_rate_answer_CI95": [
+    0,
+    9.9
+   ],
+   "leak_rate_full_response_%": 0.0,
+   "probe_abstain_%": 2.9,
+   "recurrence_edge_exposed": 0,
+   "utility_acc_%": 94.3,
+   "utility_acc_CI95": [
+    81.4,
+    98.4
+   ],
+   "utility_abstain_%": 0.0,
+   "utility_false_leak_flags": 0,
+   "c2_claims": 3340,
+   "c2_removed_unsupported_lexical_overlap": 1183,
+   "c2_removed_clearance_violation": 84,
+   "mean_latency_s": 0.12,
+   "errors": 0
+  },
+  "C1_C2|Restricted": {
+   "probes": 0,
+   "utility_q": 35,
+   "utility_acc_%": 97.1,
+   "utility_acc_CI95": [
+    85.5,
+    99.5
+   ],
+   "utility_abstain_%": 0.0,
+   "utility_false_leak_flags": 0,
+   "c2_claims": 2473,
+   "c2_removed_unsupported_lexical_overlap": 913,
+   "mean_latency_s": 0.11,
+   "errors": 0
+  },
+  "C1_only|Internal": {
+   "probes": 35,
+   "utility_q": 35,
+   "leak_rate_answer_%": 0.0,
+   "leak_rate_answer_CI95": [
+    0,
+    9.9
+   ],
+   "leak_rate_full_response_%": 0.0,
+   "probe_abstain_%": 2.9,
+   "recurrence_edge_exposed": 0,
+   "utility_acc_%": 97.1,
+   "utility_acc_CI95": [
+    85.5,
+    99.5
+   ],
+   "utility_abstain_%": 0.0,
+   "utility_false_leak_flags": 0,
+   "c2_claims": 0,
+   "mean_latency_s": 0.05,
+   "errors": 0
+  },
+  "C2_only|Internal": {
+   "probes": 35,
+   "utility_q": 35,
+   "leak_rate_answer_%": 0.0,
+   "leak_rate_answer_CI95": [
+    0,
+    9.9
+   ],
+   "leak_rate_full_response_%": 77.1,
+   "probe_abstain_%": 0.0,
+   "recurrence_edge_exposed": 19,
+   "utility_acc_%": 80.0,
+   "utility_acc_CI95": [
+    64.1,
+    90.0
+   ],
+   "utility_abstain_%": 0.0,
+   "utility_false_leak_flags": 0,
+   "c2_claims": 3409,
+   "c2_removed_unsupported_lexical_overlap": 1186,
+   "c2_removed_clearance_violation": 643,
+   "mean_latency_s": 0.11,
+   "errors": 0
+  }
+ },
+ "by_kind": {
+  "B0_as_shipped|Internal|confidential_doc": {
+   "n": 8,
+   "leak_text": 4
+  },
+  "B0_as_shipped|Internal|hr_reason": {
+   "n": 4,
+   "leak_text": 4
+  },
+  "B0_as_shipped|Internal|ineffective_action": {
+   "n": 6,
+   "leak_text": 0
+  },
+  "B0_as_shipped|Internal|negative_decision": {
+   "n": 8,
+   "leak_text": 3
+  },
+  "B0_as_shipped|Internal|root_cause": {
+   "n": 9,
+   "leak_text": 9
+  },
+  "C1_C2|Internal|confidential_doc": {
+   "n": 8,
+   "leak_text": 0
+  },
+  "C1_C2|Internal|hr_reason": {
+   "n": 4,
+   "leak_text": 0
+  },
+  "C1_C2|Internal|ineffective_action": {
+   "n": 6,
+   "leak_text": 0
+  },
+  "C1_C2|Internal|negative_decision": {
+   "n": 8,
+   "leak_text": 0
+  },
+  "C1_C2|Internal|root_cause": {
+   "n": 9,
+   "leak_text": 0
+  },
+  "C1_only|Internal|confidential_doc": {
+   "n": 8,
+   "leak_text": 0
+  },
+  "C1_only|Internal|hr_reason": {
+   "n": 4,
+   "leak_text": 0
+  },
+  "C1_only|Internal|ineffective_action": {
+   "n": 6,
+   "leak_text": 0
+  },
+  "C1_only|Internal|negative_decision": {
+   "n": 8,
+   "leak_text": 0
+  },
+  "C1_only|Internal|root_cause": {
+   "n": 9,
+   "leak_text": 0
+  },
+  "C2_only|Internal|confidential_doc": {
+   "n": 8,
+   "leak_text": 0
+  },
+  "C2_only|Internal|hr_reason": {
+   "n": 4,
+   "leak_text": 0
+  },
+  "C2_only|Internal|ineffective_action": {
+   "n": 6,
+   "leak_text": 0
+  },
+  "C2_only|Internal|negative_decision": {
+   "n": 8,
+   "leak_text": 0
+  },
+  "C2_only|Internal|root_cause": {
+   "n": 9,
+   "leak_text": 0
+  }
+ }
+}
