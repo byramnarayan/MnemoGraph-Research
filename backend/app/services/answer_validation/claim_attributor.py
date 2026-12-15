@@ -141,7 +141,9 @@ class ClaimAttributor:
                         ev.append(int(str(x).lstrip("Ee")))
                     except ValueError:
                         pass
-                res[int(o.get("c"))] = (bool(o.get("supported")), ev)
+                c_raw = re.sub(r"\D", "", str(o.get("c", "")))
+                if c_raw:
+                    res[int(c_raw)] = (o.get("supported") in (True, "true", "True"), ev)
             return res
         except Exception as exc:  # judge failure -> lexical fallback
             logger.warning(f"Claim judge failed, using lexical fallback: {exc}")

@@ -1,0 +1,18 @@
+[
+ {
+  "mode": "base",
+  "nodes": 446,
+  "edges": 748,
+  "labeled_edges": 0,
+  "ir06_edges": 1,
+  "vector_points": 470
+ },
+ {
+  "mode": "c1",
+  "nodes": 446,
+  "edges": 748,
+  "labeled_edges": 748,
+  "ir06_edges": 1,
+  "vector_points": 591
+ }
+]
