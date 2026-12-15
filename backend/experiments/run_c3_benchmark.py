@@ -46,4 +46,5 @@ async def main():
     Path("experiments/results/responses_c3_nollm_summary.json").write_text(json.dumps({"summary": o, "by_kind": k}, indent=1))
     print(json.dumps(o, indent=1))
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

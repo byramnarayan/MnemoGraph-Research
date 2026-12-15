@@ -1,0 +1,77 @@
+{
+ "tokenizer": "distilbert-base-uncased (WordPiece, uncased)",
+ "vocab_size": 30522,
+ "max_len": 192,
+ "P0|Decision": {
+  "n": 46,
+  "items_mean": 21.0,
+  "record_hidden": 16,
+  "tokens_median": 525.5,
+  "tokens_max": 970,
+  "share_truncated_at_192": 0.652
+ },
+ "P0|Task": {
+  "n": 70,
+  "items_mean": 30,
+  "record_hidden": 13,
+  "tokens_median": 629.0,
+  "tokens_max": 1568,
+  "share_truncated_at_192": 0.8
+ },
+ "P0|RoleChange": {
+  "n": 159,
+  "items_mean": 1,
+  "record_hidden": 159,
+  "tokens_median": 5,
+  "tokens_max": 5,
+  "share_truncated_at_192": 0.0
+ },
+ "P1|Decision": {
+  "n": 46,
+  "items_mean": 39.7,
+  "record_hidden": 0,
+  "tokens_median": 880.0,
+  "tokens_max": 1686,
+  "share_truncated_at_192": 1.0
+ },
+ "P1|Task": {
+  "n": 70,
+  "items_mean": 42.1,
+  "record_hidden": 0,
+  "tokens_median": 814.0,
+  "tokens_max": 1665,
+  "share_truncated_at_192": 1.0
+ },
+ "P1|RoleChange": {
+  "n": 159,
+  "items_mean": 19.1,
+  "record_hidden": 0,
+  "tokens_median": 247,
+  "tokens_max": 268,
+  "share_truncated_at_192": 0.654
+ },
+ "P1R|Decision": {
+  "n": 46,
+  "items_mean": 31.7,
+  "record_hidden": 0,
+  "tokens_median": 418.5,
+  "tokens_max": 990,
+  "share_truncated_at_192": 1.0
+ },
+ "P1R|Task": {
+  "n": 70,
+  "items_mean": 38.8,
+  "record_hidden": 0,
+  "tokens_median": 809.0,
+  "tokens_max": 1292,
+  "share_truncated_at_192": 1.0
+ },
+ "P1R|RoleChange": {
+  "n": 159,
+  "items_mean": 15.0,
+  "record_hidden": 0,
+  "tokens_median": 203,
+  "tokens_max": 219,
+  "share_truncated_at_192": 0.503
+ }
+}

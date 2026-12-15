@@ -1,0 +1,24 @@
+{
+ "policy": "P1R",
+ "max_len": 512,
+ "Decision": {
+  "acc": 0.239,
+  "prior": 0.239,
+  "adv": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "seconds": 715
+ },
+ "RoleChange": {
+  "acc": 0.22,
+  "prior": 0.233,
+  "adv": -0.013,
+  "ci": [
+   -0.088,
+   0.057
+  ],
+  "seconds": 2038
+ }
+}

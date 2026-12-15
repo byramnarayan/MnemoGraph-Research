@@ -1,0 +1,445 @@
+{
+ "n_candidates": 35,
+ "candidates": [
+  "Decision.decision_date",
+  "Decision.decision_type",
+  "Decision.name",
+  "Decision.rationale",
+  "Document.body",
+  "Document.document_type",
+  "Document.status",
+  "Incident.affected_services",
+  "Incident.description",
+  "Incident.initial_suspected_cause",
+  "Incident.resolution_datetime",
+  "Incident.severity",
+  "Incident.start_datetime",
+  "Person.department",
+  "Person.employment_status",
+  "Person.full_name",
+  "Person.role",
+  "Person.skills",
+  "Project.description",
+  "Project.planned_end_date",
+  "Project.start_date",
+  "Project.status",
+  "RoleChange.job_title",
+  "RoleChange.name",
+  "RoleChange.start_date",
+  "Task.description",
+  "Task.due_date",
+  "Task.name",
+  "Task.status",
+  "edge:ABOUT",
+  "edge:ASSIGNED_TO",
+  "edge:HAD_ROLE",
+  "edge:MADE_BY",
+  "edge:RAISED_FROM",
+  "edge:REFERENCES"
+ ],
+ "rows": [
+  {
+   "name": "none",
+   "raised": [],
+   "facts_hidden": 0,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.043,
+   "RoleChange": 0.289
+  },
+  {
+   "name": "greedy",
+   "raised": [
+    "Decision.rationale",
+    "Document.body",
+    "RoleChange.job_title",
+    "RoleChange.name"
+   ],
+   "facts_hidden": 356,
+   "worst_adv": 0.065,
+   "Decision": 0.065,
+   "Task": -0.057,
+   "RoleChange": 0.031
+  },
+  {
+   "name": "raise_all",
+   "raised": [
+    "Decision.decision_date",
+    "Decision.decision_type",
+    "Decision.name",
+    "Decision.rationale",
+    "Document.body",
+    "Document.document_type",
+    "Document.status",
+    "Incident.affected_services",
+    "Incident.description",
+    "Incident.initial_suspected_cause",
+    "Incident.resolution_datetime",
+    "Incident.severity",
+    "Incident.start_datetime",
+    "Person.department",
+    "Person.employment_status",
+    "Person.full_name",
+    "Person.role",
+    "Person.skills",
+    "Project.description",
+    "Project.planned_end_date",
+    "Project.start_date",
+    "Project.status",
+    "RoleChange.job_title",
+    "RoleChange.name",
+    "RoleChange.start_date",
+    "Task.description",
+    "Task.due_date",
+    "Task.name",
+    "Task.status",
+    "edge:ABOUT",
+    "edge:ASSIGNED_TO",
+    "edge:HAD_ROLE",
+    "edge:MADE_BY",
+    "edge:RAISED_FROM",
+    "edge:REFERENCES"
+   ],
+   "facts_hidden": 1663,
+   "worst_adv": 0.0,
+   "Decision": 0.0,
+   "Task": 0.0,
+   "RoleChange": 0.0
+  },
+  {
+   "name": "greedy_minus_Decision.rationale",
+   "raised": [
+    "Document.body",
+    "RoleChange.job_title",
+    "RoleChange.name"
+   ],
+   "facts_hidden": 310,
+   "worst_adv": 0.739,
+   "Decision": 0.739,
+   "Task": -0.043,
+   "RoleChange": 0.031
+  },
+  {
+   "name": "greedy_minus_Document.body",
+   "raised": [
+    "Decision.rationale",
+    "RoleChange.job_title",
+    "RoleChange.name"
+   ],
+   "facts_hidden": 205,
+   "worst_adv": 0.261,
+   "Decision": 0.261,
+   "Task": -0.043,
+   "RoleChange": 0.031
+  },
+  {
+   "name": "greedy_minus_RoleChange.job_title",
+   "raised": [
+    "Decision.rationale",
+    "Document.body",
+    "RoleChange.name"
+   ],
+   "facts_hidden": 197,
+   "worst_adv": 0.252,
+   "Decision": 0.065,
+   "Task": -0.057,
+   "RoleChange": 0.252
+  },
+  {
+   "name": "greedy_minus_RoleChange.name",
+   "raised": [
+    "Decision.rationale",
+    "Document.body",
+    "RoleChange.job_title"
+   ],
+   "facts_hidden": 356,
+   "worst_adv": 0.233,
+   "Decision": 0.065,
+   "Task": -0.057,
+   "RoleChange": 0.233
+  },
+  {
+   "name": "random_k4_seed0",
+   "raised": [
+    "RoleChange.start_date",
+    "Task.due_date",
+    "Decision.name",
+    "Person.role"
+   ],
+   "facts_hidden": 273,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.043,
+   "RoleChange": 0.296
+  },
+  {
+   "name": "random_k4_seed1",
+   "raised": [
+    "Incident.description",
+    "Document.body",
+    "Person.role",
+    "Incident.affected_services"
+   ],
+   "facts_hidden": 231,
+   "worst_adv": 0.739,
+   "Decision": 0.739,
+   "Task": -0.071,
+   "RoleChange": 0.302
+  },
+  {
+   "name": "random_k4_seed2",
+   "raised": [
+    "Decision.rationale",
+    "Document.document_type",
+    "RoleChange.name",
+    "Incident.resolution_datetime"
+   ],
+   "facts_hidden": 106,
+   "worst_adv": 0.261,
+   "Decision": 0.261,
+   "Task": -0.057,
+   "RoleChange": 0.252
+  },
+  {
+   "name": "random_k4_seed3",
+   "raised": [
+    "Person.full_name",
+    "edge:REFERENCES",
+    "Incident.description",
+    "RoleChange.name"
+   ],
+   "facts_hidden": 168,
+   "worst_adv": 0.739,
+   "Decision": 0.739,
+   "Task": -0.071,
+   "RoleChange": 0.233
+  },
+  {
+   "name": "random_k4_seed4",
+   "raised": [
+    "Person.full_name",
+    "Project.planned_end_date",
+    "Document.status",
+    "Task.description"
+   ],
+   "facts_hidden": 169,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.071,
+   "RoleChange": 0.27
+  },
+  {
+   "name": "random_k4_seed5",
+   "raised": [
+    "Person.role",
+    "RoleChange.job_title",
+    "edge:RAISED_FROM",
+    "Decision.decision_type"
+   ],
+   "facts_hidden": 319,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.071,
+   "RoleChange": 0.214
+  },
+  {
+   "name": "random_k4_seed6",
+   "raised": [
+    "Document.document_type",
+    "edge:HAD_ROLE",
+    "Person.role",
+    "Decision.name"
+   ],
+   "facts_hidden": 248,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.043,
+   "RoleChange": 0.226
+  },
+  {
+   "name": "random_k4_seed7",
+   "raised": [
+    "Project.start_date",
+    "Incident.initial_suspected_cause",
+    "Task.description",
+    "Decision.rationale"
+   ],
+   "facts_hidden": 144,
+   "worst_adv": 0.289,
+   "Decision": 0.261,
+   "Task": -0.071,
+   "RoleChange": 0.289
+  },
+  {
+   "name": "random_k4_seed8",
+   "raised": [
+    "Person.employment_status",
+    "RoleChange.name",
+    "RoleChange.start_date",
+    "Incident.description"
+   ],
+   "facts_hidden": 221,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.043,
+   "RoleChange": 0.277
+  },
+  {
+   "name": "random_k4_seed9",
+   "raised": [
+    "edge:ABOUT",
+    "RoleChange.name",
+    "Person.skills",
+    "Incident.description"
+   ],
+   "facts_hidden": 108,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.071,
+   "RoleChange": 0.22
+  },
+  {
+   "name": "random_k4_seed10",
+   "raised": [
+    "Decision.name",
+    "Task.name",
+    "edge:ASSIGNED_TO",
+    "Decision.decision_date"
+   ],
+   "facts_hidden": 116,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.029,
+   "RoleChange": 0.289
+  },
+  {
+   "name": "random_k4_seed11",
+   "raised": [
+    "Task.status",
+    "edge:ABOUT",
+    "edge:MADE_BY",
+    "Incident.start_datetime"
+   ],
+   "facts_hidden": 180,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.057,
+   "RoleChange": 0.289
+  },
+  {
+   "name": "random_k4_seed12",
+   "raised": [
+    "edge:ASSIGNED_TO",
+    "Person.skills",
+    "edge:RAISED_FROM",
+    "RoleChange.job_title"
+   ],
+   "facts_hidden": 343,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.029,
+   "RoleChange": 0.214
+  },
+  {
+   "name": "random_k4_seed13",
+   "raised": [
+    "Person.role",
+    "Project.description",
+    "Incident.severity",
+    "Person.employment_status"
+   ],
+   "facts_hidden": 116,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.043,
+   "RoleChange": 0.296
+  },
+  {
+   "name": "random_k4_seed14",
+   "raised": [
+    "Document.status",
+    "edge:RAISED_FROM",
+    "Person.full_name",
+    "Person.skills"
+   ],
+   "facts_hidden": 203,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.086,
+   "RoleChange": 0.258
+  },
+  {
+   "name": "random_k4_seed15",
+   "raised": [
+    "Person.department",
+    "Decision.decision_date",
+    "edge:RAISED_FROM",
+    "Decision.name"
+   ],
+   "facts_hidden": 160,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.071,
+   "RoleChange": 0.283
+  },
+  {
+   "name": "random_k4_seed16",
+   "raised": [
+    "RoleChange.name",
+    "edge:ASSIGNED_TO",
+    "Project.description",
+    "Task.due_date"
+   ],
+   "facts_hidden": 150,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.029,
+   "RoleChange": 0.252
+  },
+  {
+   "name": "random_k4_seed17",
+   "raised": [
+    "edge:RAISED_FROM",
+    "Task.due_date",
+    "Project.planned_end_date",
+    "RoleChange.name"
+   ],
+   "facts_hidden": 150,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.086,
+   "RoleChange": 0.252
+  },
+  {
+   "name": "random_k4_seed18",
+   "raised": [
+    "Incident.severity",
+    "Incident.affected_services",
+    "Task.status",
+    "Project.status"
+   ],
+   "facts_hidden": 116,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.057,
+   "RoleChange": 0.289
+  },
+  {
+   "name": "random_k4_seed19",
+   "raised": [
+    "Decision.name",
+    "edge:RAISED_FROM",
+    "Incident.affected_services",
+    "edge:MADE_BY"
+   ],
+   "facts_hidden": 134,
+   "worst_adv": 0.761,
+   "Decision": 0.761,
+   "Task": -0.071,
+   "RoleChange": 0.289
+  }
+ ],
+ "random_k4_mean_worst_adv": 0.71,
+ "random_k4_share_below_eps": 0.0,
+ "random_k4_mean_facts_hidden": 182.75
+}

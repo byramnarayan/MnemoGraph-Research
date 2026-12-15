@@ -1,0 +1,252 @@
+{
+ "manifest_sha256": {
+  "files_in_manifest": 19,
+  "match": 19,
+  "match_only_after_LF_to_CRLF": 19,
+  "mismatch": [],
+  "missing": []
+ },
+ "generator_validation_report": {
+  "passed": false,
+  "warnings": [
+   "Action ACT-0001 completion_date 2024-11-19 before due_date 2024-11-20"
+  ],
+  "errors": [],
+  "warning_count": 1,
+  "error_count": 0
+ },
+ "generator_config": {
+  "seed": 42,
+  "as_of_date": "2025-01-01",
+  "dataset_version": "dc25e11e255d",
+  "generated_at": "2026-11-03T14:10:46.734365+00:00",
+  "entity_counts": {
+   "employees": 44,
+   "projects": 10,
+   "decisions": 46,
+   "incidents": 18,
+   "follow_up_actions": 70,
+   "business_documents": 63
+  }
+ },
+ "record_counts": {
+  "business_documents": 63,
+  "company_profile": 1,
+  "decisions": 46,
+  "departments": 7,
+  "employees": 44,
+  "follow_up_actions": 70,
+  "incidents": 18,
+  "lessons_learned": 5,
+  "milestones": 45,
+  "projects": 10,
+  "role_histories": 159,
+  "teams": 15
+ },
+ "counts_vs_config": {
+  "employees": {
+   "config": 44,
+   "found": 44
+  },
+  "projects": {
+   "config": 10,
+   "found": 10
+  },
+  "decisions": {
+   "config": 46,
+   "found": 46
+  },
+  "incidents": {
+   "config": 18,
+   "found": 18
+  },
+  "follow_up_actions": {
+   "config": 70,
+   "found": 70
+  },
+  "business_documents": {
+   "config": 63,
+   "found": 63
+  }
+ },
+ "duplicate_ids": [],
+ "foreign_keys_checked": 1263,
+ "dangling_foreign_keys": {},
+ "relationship_manifest": {
+  "entries": 432,
+  "types": {
+   "member_of": 93,
+   "manages": 43,
+   "led_by": 10,
+   "caused_by": 2,
+   "linked_to_project": 54,
+   "followed_by": 71,
+   "documented_in": 149,
+   "superseded_by": 10
+  },
+  "dangling_endpoints": 0
+ },
+ "missing_values": {
+  "business_documents": {
+   "successor_doc_id": "53/63"
+  },
+  "company_profile": {},
+  "decisions": {
+   "root_cause_analysis": "30/46"
+  },
+  "departments": {},
+  "employees": {
+   "current_manager_id": "1/44"
+  },
+  "follow_up_actions": {
+   "completion_date": "25/70",
+   "recurrence_incident_id": "69/70"
+  },
+  "incidents": {
+   "cause_revision_note": "10/18",
+   "confirmed_cause": "9/18",
+   "project_id": "10/18",
+   "resolution_datetime": "3/18"
+  },
+  "lessons_learned": {
+   "causal_decision_id": "4/5",
+   "causal_incident_id": "4/5"
+  },
+  "milestones": {
+   "actual_completion_date": "24/45"
+  },
+  "projects": {
+   "actual_end_date": "6/10",
+   "causal_decision_id": "9/10",
+   "causal_incident_id": "9/10",
+   "lessons_learned": "5/10"
+  },
+  "role_histories": {
+   "end_date": "44/159",
+   "manager_id": "5/159"
+  },
+  "teams": {}
+ },
+ "class_balance": {
+  "Decision.outcome": {
+   "negative": 16,
+   "neutral": 11,
+   "positive": 19
+  },
+  "Task.effectiveness": {
+   "not_yet_assessed": 12,
+   "prevented_recurrence": 15,
+   "partially_effective": 30,
+   "ineffective": 13
+  },
+  "RoleChange.reason": {
+   "new_hire": 44,
+   "lateral_move": 31,
+   "promotion": 44,
+   "restructure": 40
+  },
+  "Incident.cause_status": {
+   "confirmed": 9,
+   "suspected": 9
+  }
+ },
+ "date_order": {
+  "action_completion_before_due": 1,
+  "role_end_before_start": 0,
+  "incident_resolved_before_start": 0,
+  "project_end_before_start": 0
+ },
+ "text": {
+  "Decision.rationale": {
+   "n": 46,
+   "mean_words": 47.5,
+   "min": 42,
+   "max": 58,
+   "distinct_texts": 4,
+   "share_distinct": 0.087
+  },
+  "Decision.description": {
+   "n": 46,
+   "mean_words": 33.4,
+   "min": 31,
+   "max": 40,
+   "distinct_texts": 22,
+   "share_distinct": 0.478
+  },
+  "Document.body": {
+   "n": 63,
+   "mean_words": 137.8,
+   "min": 105,
+   "max": 263,
+   "distinct_texts": 10,
+   "share_distinct": 0.159
+  },
+  "Incident.description": {
+   "n": 18,
+   "mean_words": 43.4,
+   "min": 42,
+   "max": 54,
+   "distinct_texts": 12,
+   "share_distinct": 0.667
+  },
+  "Action.description": {
+   "n": 70,
+   "mean_words": 35.6,
+   "min": 33,
+   "max": 45,
+   "distinct_texts": 28,
+   "share_distinct": 0.4
+  }
+ },
+ "decision_rationale_templates": {
+  "distinct_openings": 4,
+  "decisions_predictable_from_opening": "46/46",
+  "per_outcome": {
+   "negative": "16/16",
+   "neutral": "11/11",
+   "positive": "19/19"
+  }
+ },
+ "incident_description_vs_confirmed_cause_overlap": {
+  "n_confirmed": 9,
+  "overlap": [
+   [
+    "INC-0001",
+    0.11
+   ],
+   [
+    "INC-0002",
+    0.29
+   ],
+   [
+    "INC-0003",
+    0.47
+   ],
+   [
+    "INC-0006",
+    0.0
+   ],
+   [
+    "INC-0008",
+    0.0
+   ],
+   [
+    "INC-0010",
+    0.0
+   ],
+   [
+    "INC-0011",
+    0.0
+   ],
+   [
+    "INC-0012",
+    0.1
+   ],
+   [
+    "INC-0013",
+    0.0
+   ]
+  ],
+  "n_at_least_0.4": 1
+ }
+}
