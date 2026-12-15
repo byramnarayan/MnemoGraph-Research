@@ -76,8 +76,7 @@ def build(ds: Path, clearance: str = "Internal", seed: int = 7):
 
     # words the SYSTEM itself emits (prompt templates, schema keys, fixed strings) are public too
     root = Path(__file__).resolve().parents[1] / "app"
-    system_vocab = " ".join(p.read_text() for p in [root / "services/answer_service.py", root / "schemas/answer.py",
-                                                     root / "services/answer_validation/claim_attributor.py"])
+    system_vocab = " ".join(p.read_text() for p in [root / "services/answer_service.py", root / "schemas/answer.py"])
     vis_words = set(WORD.findall((" ".join(visible_text + [q["query"] for q in probes + utility] + [system_vocab])).lower()))
     markers: dict[str, set[str]] = {}
     for sid, t in secret.items():

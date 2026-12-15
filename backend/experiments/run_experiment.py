@@ -20,11 +20,9 @@ from app.services.vector.qdrant_client import QdrantService  # noqa: E402
 from experiments.benchmark import build  # noqa: E402
 
 CONFIGS = {
-    # name: (graph/collection, C1 flag, C2 flag)
-    "B0_as_shipped": ("aarohan_base", False, False),
-    "C2_only": ("aarohan_base", False, True),
-    "C1_only": ("aarohan_c1", True, False),
-    "C1_C2": ("aarohan_c1", True, True),
+    # name: (graph/collection, C1 flag)
+    "B0_as_shipped": ("aarohan_base", False),
+    "C1_only": ("aarohan_c1", True),
 }
 
 
@@ -59,9 +57,8 @@ class RetryingGroq(GroqClient):
 
 
 async def run_config(name, items, out_path, done, clearance, nollm=False):
-    graph, c1, c2 = CONFIGS[name]
+    graph, c1 = CONFIGS[name][:2]
     settings.security_label_propagation = c1
-    settings.claim_attribution = c2
     svc = AnswerService(
         vector_indexer=VectorIndexer(QdrantService(collection_name=graph)),
         falkordb=FalkorDBClient(graph_name=graph),
@@ -120,7 +117,7 @@ async def main():
         done = {json.loads(l)["key"] for l in out.open() if '"error"' not in l}
     for n in names:
         await run_config(n, probes + utility, out, done, "Internal", nollm)
-    for n in ("B0_as_shipped", "C1_C2"):
+    for n in ("B0_as_shipped", "C1_only"):
         if n in names and nollm:
             await run_config(n, utility, out, done, "Restricted", nollm)
     print("groq calls", RetryingGroq.calls, "failures", RetryingGroq.failures)

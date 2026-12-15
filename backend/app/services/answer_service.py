@@ -71,7 +71,6 @@ class QueryClassifier:
 
 from app.core.config import settings as _settings
 from app.services import security as sec_labels
-from app.services.answer_validation.claim_attributor import ClaimAttributor, Evidence
 
 
 def _dedupe_views(hits: list[dict[str, Any]], clearance: str) -> list[dict[str, Any]]:
@@ -216,8 +215,6 @@ class AnswerService:
             timeline_events=ukgoe_res.timeline_events,
             decision_summaries=ukgoe_res.decision_summaries,
             forecast_result=ukgoe_res.forecast_result,
-            claim_trace=ukgoe_res.claim_trace,
-            attribution_summary=ukgoe_res.attribution_summary,
         )
 
     async def generate_context_answer(
@@ -807,50 +804,6 @@ class AnswerService:
                 )
 
         # =========================================================
-        # 3b. C2: CLEARANCE-BOUNDED CLAIM ATTRIBUTION
-        # =========================================================
-        claim_trace: list[dict[str, Any]] = []
-        attribution_summary: dict[str, Any] | None = None
-        if _settings.claim_attribution and sources:
-            try:
-                # Recompute each evidence item's label from EVERY entity it mentions
-                # (anchor, IDs in the excerpt, nodes on its graph path), not just its anchor.
-                id_re = re.compile(r"\b[A-Z]{2,6}-\d{2,6}\b")
-                mentioned: list[set[str]] = []
-                for s in sources:
-                    ids = {s.entity_id} | set(id_re.findall(s.excerpt or ""))
-                    for step in s.graph_path or []:
-                        ids |= {str(v) for v in step.values() if isinstance(v, str) and id_re.fullmatch(v)}
-                    mentioned.append(ids)
-                id_labels = self._lookup_labels(sorted(set().union(*mentioned)))
-                evidence = [
-                    Evidence(
-                        idx=i,
-                        entity_id=s.entity_id,
-                        text=f"{s.label}: {s.excerpt}",
-                        label=sec_labels.join([id_labels[x] for x in mentioned[i - 1] if x in id_labels] or [None]),
-                        graph_path=list(s.graph_path or []),
-                    )
-                    for i, s in enumerate(sources, 1)
-                ] + [
-                    Evidence(idx=len(sources) + j, entity_id=ins.rule_id, text=ins.finding, label="Internal")
-                    for j, ins in enumerate(insights, 1)
-                ]
-                attributor = ClaimAttributor(
-                    llm_client=self.llm_client,
-                    label_lookup=self._lookup_labels,
-                    use_llm=_settings.claim_attribution_use_llm,
-                )
-                attr = await attributor.attribute(req.query, answer_text, evidence, user_clearance)
-                answer_text = attr["answer_text"]
-                claim_trace = attr["trace"]
-                attribution_summary = attr["summary"]
-            except Exception as attr_err:
-                logger.warning(f"Claim attribution failed; withholding answer: {attr_err}")
-                answer_text = "I could not find enough authorized evidence to answer this safely."
-                attribution_summary = {"error": str(attr_err)}
-
-        # =========================================================
         # 4. EPISODIC MEMORY COMMIT (Graphiti via MemoryWriteService)
         # =========================================================
         unique_touched = list(set([t for t in touched_entity_ids if t]))
@@ -884,6 +837,4 @@ class AnswerService:
             timeline_events=timeline_events,
             decision_summaries=decision_summaries,
             forecast_result=forecast_result,
-            claim_trace=claim_trace,
-            attribution_summary=attribution_summary,
         )
