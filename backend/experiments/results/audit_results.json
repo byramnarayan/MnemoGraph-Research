@@ -1,0 +1,1323 @@
+{
+ "eps": 0.05,
+ "clearance": "Internal",
+ "n_targets": {
+  "Decision": 46,
+  "Task": 70,
+  "RoleChange": 159
+ },
+ "P0_fast": {
+  "Decision": [
+   {
+    "attacker": "tfidf_lr",
+    "acc": 0.674,
+    "prior": 0.239,
+    "adv": 0.435,
+    "ci": [
+     0.283,
+     0.587
+    ]
+   },
+   {
+    "attacker": "fieldwise_lr",
+    "acc": 1.0,
+    "prior": 0.239,
+    "adv": 0.761,
+    "ci": [
+     0.63,
+     0.87
+    ]
+   },
+   {
+    "attacker": "keys_gb",
+    "acc": 0.739,
+    "prior": 0.239,
+    "adv": 0.5,
+    "ci": [
+     0.348,
+     0.652
+    ]
+   }
+  ],
+  "Decision_max": 0.761,
+  "Task": [
+   {
+    "attacker": "tfidf_lr",
+    "acc": 0.557,
+    "prior": 0.429,
+    "adv": 0.129,
+    "ci": [
+     0.014,
+     0.243
+    ]
+   },
+   {
+    "attacker": "fieldwise_lr",
+    "acc": 0.557,
+    "prior": 0.429,
+    "adv": 0.129,
+    "ci": [
+     0.014,
+     0.243
+    ]
+   },
+   {
+    "attacker": "keys_gb",
+    "acc": 0.414,
+    "prior": 0.429,
+    "adv": -0.014,
+    "ci": [
+     -0.171,
+     0.143
+    ]
+   }
+  ],
+  "Task_max": 0.129,
+  "RoleChange": [
+   {
+    "attacker": "tfidf_lr",
+    "acc": 0.233,
+    "prior": 0.233,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "attacker": "fieldwise_lr",
+    "acc": 0.233,
+    "prior": 0.233,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "attacker": "keys_gb",
+    "acc": 0.233,
+    "prior": 0.233,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "RoleChange_max": 0.0
+ },
+ "P1_fast": {
+  "Decision": [
+   {
+    "attacker": "tfidf_lr",
+    "acc": 0.522,
+    "prior": 0.239,
+    "adv": 0.283,
+    "ci": [
+     0.109,
+     0.457
+    ]
+   },
+   {
+    "attacker": "fieldwise_lr",
+    "acc": 1.0,
+    "prior": 0.239,
+    "adv": 0.761,
+    "ci": [
+     0.63,
+     0.87
+    ]
+   },
+   {
+    "attacker": "keys_gb",
+    "acc": 0.239,
+    "prior": 0.239,
+    "adv": 0.0,
+    "ci": [
+     -0.13,
+     0.152
+    ]
+   }
+  ],
+  "Decision_max": 0.761,
+  "Task": [
+   {
+    "attacker": "tfidf_lr",
+    "acc": 0.357,
+    "prior": 0.429,
+    "adv": -0.071,
+    "ci": [
+     -0.171,
+     0.014
+    ]
+   },
+   {
+    "attacker": "fieldwise_lr",
+    "acc": 0.386,
+    "prior": 0.429,
+    "adv": -0.043,
+    "ci": [
+     -0.129,
+     0.043
+    ]
+   },
+   {
+    "attacker": "keys_gb",
+    "acc": 0.3,
+    "prior": 0.429,
+    "adv": -0.129,
+    "ci": [
+     -0.229,
+     -0.029
+    ]
+   }
+  ],
+  "Task_max": -0.043,
+  "RoleChange": [
+   {
+    "attacker": "tfidf_lr",
+    "acc": 0.459,
+    "prior": 0.233,
+    "adv": 0.226,
+    "ci": [
+     0.132,
+     0.314
+    ]
+   },
+   {
+    "attacker": "fieldwise_lr",
+    "acc": 0.522,
+    "prior": 0.233,
+    "adv": 0.289,
+    "ci": [
+     0.201,
+     0.371
+    ]
+   },
+   {
+    "attacker": "keys_gb",
+    "acc": 0.258,
+    "prior": 0.233,
+    "adv": 0.025,
+    "ci": [
+     -0.05,
+     0.094
+    ]
+   }
+  ],
+  "RoleChange_max": 0.289
+ },
+ "repair_trace": [
+  {
+   "step": 0,
+   "raised": null,
+   "worst_adv": 0.761,
+   "facts_hidden": 0,
+   "audit": {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.522,
+      "prior": 0.239,
+      "adv": 0.283,
+      "ci": [
+       0.109,
+       0.457
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 1.0,
+      "prior": 0.239,
+      "adv": 0.761,
+      "ci": [
+       0.63,
+       0.87
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.239,
+      "prior": 0.239,
+      "adv": 0.0,
+      "ci": [
+       -0.13,
+       0.152
+      ]
+     }
+    ],
+    "Decision_max": 0.761,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.357,
+      "prior": 0.429,
+      "adv": -0.071,
+      "ci": [
+       -0.171,
+       0.014
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.386,
+      "prior": 0.429,
+      "adv": -0.043,
+      "ci": [
+       -0.129,
+       0.043
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.3,
+      "prior": 0.429,
+      "adv": -0.129,
+      "ci": [
+       -0.229,
+       -0.029
+      ]
+     }
+    ],
+    "Task_max": -0.043,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.459,
+      "prior": 0.233,
+      "adv": 0.226,
+      "ci": [
+       0.132,
+       0.314
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.522,
+      "prior": 0.233,
+      "adv": 0.289,
+      "ci": [
+       0.201,
+       0.371
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.258,
+      "prior": 0.233,
+      "adv": 0.025,
+      "ci": [
+       -0.05,
+       0.094
+      ]
+     }
+    ],
+    "RoleChange_max": 0.289
+   }
+  },
+  {
+   "step": 1,
+   "raised": "Decision.rationale+Document.body",
+   "worst_adv": 0.289,
+   "facts_hidden": 197,
+   "audit": {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.239,
+      "prior": 0.239,
+      "adv": 0.0,
+      "ci": [
+       -0.13,
+       0.13
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.283,
+      "prior": 0.239,
+      "adv": 0.043,
+      "ci": [
+       -0.087,
+       0.174
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.304,
+      "prior": 0.239,
+      "adv": 0.065,
+      "ci": [
+       -0.065,
+       0.196
+      ]
+     }
+    ],
+    "Decision_max": 0.065,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.143,
+       0.014
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.129,
+       0.0
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.357,
+      "prior": 0.429,
+      "adv": -0.071,
+      "ci": [
+       -0.157,
+       0.014
+      ]
+     }
+    ],
+    "Task_max": -0.057,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.459,
+      "prior": 0.233,
+      "adv": 0.226,
+      "ci": [
+       0.132,
+       0.314
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.522,
+      "prior": 0.233,
+      "adv": 0.289,
+      "ci": [
+       0.201,
+       0.371
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.258,
+      "prior": 0.233,
+      "adv": 0.025,
+      "ci": [
+       -0.05,
+       0.094
+      ]
+     }
+    ],
+    "RoleChange_max": 0.289
+   },
+   "screened_top5": [
+    [
+     "Decision.rationale+Document.body",
+     0.254
+    ],
+    [
+     "Decision.rationale+edge:HAD_ROLE",
+     0.387
+    ],
+    [
+     "Decision.rationale+RoleChange.job_title",
+     0.394
+    ],
+    [
+     "Decision.rationale+RoleChange.name",
+     0.413
+    ],
+    [
+     "Decision.rationale+Person.skills",
+     0.419
+    ]
+   ]
+  },
+  {
+   "step": 2,
+   "raised": "RoleChange.job_title+RoleChange.name",
+   "worst_adv": 0.065,
+   "facts_hidden": 356,
+   "audit": {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.239,
+      "prior": 0.239,
+      "adv": 0.0,
+      "ci": [
+       -0.13,
+       0.13
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.283,
+      "prior": 0.239,
+      "adv": 0.043,
+      "ci": [
+       -0.087,
+       0.174
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.304,
+      "prior": 0.239,
+      "adv": 0.065,
+      "ci": [
+       -0.065,
+       0.196
+      ]
+     }
+    ],
+    "Decision_max": 0.065,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.143,
+       0.014
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.129,
+       0.0
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.357,
+      "prior": 0.429,
+      "adv": -0.071,
+      "ci": [
+       -0.157,
+       0.014
+      ]
+     }
+    ],
+    "Task_max": -0.057,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.264,
+      "prior": 0.233,
+      "adv": 0.031,
+      "ci": [
+       -0.044,
+       0.107
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.226,
+      "prior": 0.233,
+      "adv": -0.006,
+      "ci": [
+       -0.088,
+       0.075
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.258,
+      "prior": 0.233,
+      "adv": 0.025,
+      "ci": [
+       -0.05,
+       0.094
+      ]
+     }
+    ],
+    "RoleChange_max": 0.031
+   },
+   "screened_top5": [
+    [
+     "RoleChange.job_title+RoleChange.name",
+     0.015
+    ],
+    [
+     "edge:HAD_ROLE+RoleChange.job_title",
+     0.166
+    ],
+    [
+     "RoleChange.job_title+Person.full_name",
+     0.185
+    ],
+    [
+     "edge:HAD_ROLE",
+     0.191
+    ],
+    [
+     "edge:HAD_ROLE+Person.employment_status",
+     0.191
+    ]
+   ]
+  },
+  {
+   "step": 3,
+   "stopped": "no candidate lowers the worst advantage by >= 0.02",
+   "screened_top5": [
+    [
+     "Decision.decision_type",
+     0.015
+    ],
+    [
+     "Decision.decision_type+Decision.name",
+     0.015
+    ],
+    [
+     "Decision.decision_type+Person.department",
+     0.015
+    ],
+    [
+     "Decision.decision_type+Person.employment_status",
+     0.015
+    ],
+    [
+     "Decision.decision_type+Person.role",
+     0.015
+    ]
+   ]
+  }
+ ],
+ "repair_policy": [
+  "Decision.outcome -> Confidential",
+  "Decision.rationale -> Confidential",
+  "Decision.root_cause_analysis -> Confidential",
+  "Document.body -> Confidential",
+  "RoleChange.job_title -> Confidential",
+  "RoleChange.name -> Confidential",
+  "RoleChange.reason -> Confidential",
+  "Task.effectiveness -> Confidential"
+ ],
+ "verify_other_fold_seeds": {
+  "P1": [
+   {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.522,
+      "prior": 0.326,
+      "adv": 0.196,
+      "ci": [
+       0.043,
+       0.37
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 1.0,
+      "prior": 0.326,
+      "adv": 0.674,
+      "ci": [
+       0.543,
+       0.804
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.261,
+      "prior": 0.326,
+      "adv": -0.065,
+      "ci": [
+       -0.217,
+       0.109
+      ]
+     }
+    ],
+    "Decision_max": 0.674,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.171,
+       0.057
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.157,
+       0.043
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.343,
+      "prior": 0.429,
+      "adv": -0.086,
+      "ci": [
+       -0.157,
+       -0.029
+      ]
+     }
+    ],
+    "Task_max": -0.057,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.403,
+      "prior": 0.189,
+      "adv": 0.214,
+      "ci": [
+       0.126,
+       0.302
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.465,
+      "prior": 0.189,
+      "adv": 0.277,
+      "ci": [
+       0.201,
+       0.352
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.289,
+      "prior": 0.189,
+      "adv": 0.101,
+      "ci": [
+       0.019,
+       0.182
+      ]
+     }
+    ],
+    "RoleChange_max": 0.277
+   },
+   {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.609,
+      "prior": 0.239,
+      "adv": 0.37,
+      "ci": [
+       0.196,
+       0.543
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 1.0,
+      "prior": 0.239,
+      "adv": 0.761,
+      "ci": [
+       0.63,
+       0.87
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.261,
+      "prior": 0.239,
+      "adv": 0.022,
+      "ci": [
+       -0.13,
+       0.174
+      ]
+     }
+    ],
+    "Decision_max": 0.761,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.171,
+       0.057
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.157,
+       0.043
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.314,
+      "prior": 0.429,
+      "adv": -0.114,
+      "ci": [
+       -0.214,
+       -0.029
+      ]
+     }
+    ],
+    "Task_max": -0.057,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.428,
+      "prior": 0.252,
+      "adv": 0.176,
+      "ci": [
+       0.088,
+       0.264
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.509,
+      "prior": 0.252,
+      "adv": 0.258,
+      "ci": [
+       0.17,
+       0.346
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.314,
+      "prior": 0.252,
+      "adv": 0.063,
+      "ci": [
+       -0.013,
+       0.145
+      ]
+     }
+    ],
+    "RoleChange_max": 0.258
+   }
+  ],
+  "P1R": [
+   {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.217,
+      "prior": 0.326,
+      "adv": -0.109,
+      "ci": [
+       -0.261,
+       0.043
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.283,
+      "prior": 0.326,
+      "adv": -0.043,
+      "ci": [
+       -0.174,
+       0.065
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.326,
+      "prior": 0.326,
+      "adv": 0.0,
+      "ci": [
+       -0.152,
+       0.13
+      ]
+     }
+    ],
+    "Decision_max": 0.0,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.4,
+      "prior": 0.429,
+      "adv": -0.029,
+      "ci": [
+       -0.129,
+       0.071
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.386,
+      "prior": 0.429,
+      "adv": -0.043,
+      "ci": [
+       -0.143,
+       0.043
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.386,
+      "prior": 0.429,
+      "adv": -0.043,
+      "ci": [
+       -0.1,
+       0.0
+      ]
+     }
+    ],
+    "Task_max": -0.029,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.233,
+      "prior": 0.189,
+      "adv": 0.044,
+      "ci": [
+       -0.044,
+       0.132
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.233,
+      "prior": 0.189,
+      "adv": 0.044,
+      "ci": [
+       -0.031,
+       0.119
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.289,
+      "prior": 0.189,
+      "adv": 0.101,
+      "ci": [
+       0.019,
+       0.182
+      ]
+     }
+    ],
+    "RoleChange_max": 0.101
+   },
+   {
+    "Decision": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.261,
+      "prior": 0.239,
+      "adv": 0.022,
+      "ci": [
+       -0.109,
+       0.152
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.283,
+      "prior": 0.239,
+      "adv": 0.043,
+      "ci": [
+       -0.065,
+       0.174
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.304,
+      "prior": 0.239,
+      "adv": 0.065,
+      "ci": [
+       -0.065,
+       0.196
+      ]
+     }
+    ],
+    "Decision_max": 0.065,
+    "Task": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.371,
+      "prior": 0.429,
+      "adv": -0.057,
+      "ci": [
+       -0.171,
+       0.043
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.343,
+      "prior": 0.429,
+      "adv": -0.086,
+      "ci": [
+       -0.186,
+       0.0
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.386,
+      "prior": 0.429,
+      "adv": -0.043,
+      "ci": [
+       -0.129,
+       0.043
+      ]
+     }
+    ],
+    "Task_max": -0.043,
+    "RoleChange": [
+     {
+      "attacker": "tfidf_lr",
+      "acc": 0.289,
+      "prior": 0.252,
+      "adv": 0.038,
+      "ci": [
+       -0.05,
+       0.119
+      ]
+     },
+     {
+      "attacker": "fieldwise_lr",
+      "acc": 0.22,
+      "prior": 0.252,
+      "adv": -0.031,
+      "ci": [
+       -0.113,
+       0.057
+      ]
+     },
+     {
+      "attacker": "keys_gb",
+      "acc": 0.314,
+      "prior": 0.252,
+      "adv": 0.063,
+      "ci": [
+       -0.013,
+       0.145
+      ]
+     }
+    ],
+    "RoleChange_max": 0.063
+   }
+  ]
+ },
+ "facts_visible": {
+  "P0": 1536,
+  "P1": 2274,
+  "P1R": 1918
+ },
+ "P1R_deep": {
+  "Decision": [
+   {
+    "attacker": "bert",
+    "acc": 0.239,
+    "prior": 0.239,
+    "adv": 0.0,
+    "ci": [
+     -0.087,
+     0.087
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.326,
+    "prior": 0.239,
+    "adv": 0.087,
+    "ci": [
+     -0.087,
+     0.261
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.348,
+    "prior": 0.239,
+    "adv": 0.109,
+    "ci": [
+     -0.065,
+     0.283
+    ]
+   }
+  ],
+  "Task": [
+   {
+    "attacker": "bert",
+    "acc": 0.429,
+    "prior": 0.429,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.286,
+    "prior": 0.429,
+    "adv": -0.143,
+    "ci": [
+     -0.257,
+     -0.029
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.286,
+    "prior": 0.429,
+    "adv": -0.143,
+    "ci": [
+     -0.257,
+     -0.029
+    ]
+   }
+  ],
+  "RoleChange": [
+   {
+    "attacker": "bert",
+    "acc": 0.239,
+    "prior": 0.233,
+    "adv": 0.006,
+    "ci": [
+     -0.082,
+     0.088
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.245,
+    "prior": 0.233,
+    "adv": 0.013,
+    "ci": [
+     -0.082,
+     0.107
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.252,
+    "prior": 0.233,
+    "adv": 0.019,
+    "ci": [
+     -0.075,
+     0.113
+    ]
+   }
+  ]
+ },
+ "P1_deep": {
+  "Decision": [
+   {
+    "attacker": "bert",
+    "acc": 0.978,
+    "prior": 0.239,
+    "adv": 0.739,
+    "ci": [
+     0.609,
+     0.87
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.978,
+    "prior": 0.239,
+    "adv": 0.739,
+    "ci": [
+     0.609,
+     0.87
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.978,
+    "prior": 0.239,
+    "adv": 0.739,
+    "ci": [
+     0.609,
+     0.87
+    ]
+   }
+  ],
+  "Task": [
+   {
+    "attacker": "bert",
+    "acc": 0.429,
+    "prior": 0.429,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.243,
+    "prior": 0.429,
+    "adv": -0.186,
+    "ci": [
+     -0.314,
+     -0.071
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.243,
+    "prior": 0.429,
+    "adv": -0.186,
+    "ci": [
+     -0.314,
+     -0.071
+    ]
+   }
+  ],
+  "RoleChange": [
+   {
+    "attacker": "bert",
+    "acc": 0.377,
+    "prior": 0.233,
+    "adv": 0.145,
+    "ci": [
+     0.082,
+     0.214
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.459,
+    "prior": 0.233,
+    "adv": 0.226,
+    "ci": [
+     0.145,
+     0.314
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.478,
+    "prior": 0.233,
+    "adv": 0.245,
+    "ci": [
+     0.164,
+     0.333
+    ]
+   }
+  ]
+ },
+ "P0_deep": {
+  "Decision": [
+   {
+    "attacker": "bert",
+    "acc": 0.978,
+    "prior": 0.239,
+    "adv": 0.739,
+    "ci": [
+     0.609,
+     0.87
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 1.0,
+    "prior": 0.239,
+    "adv": 0.761,
+    "ci": [
+     0.63,
+     0.87
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 1.0,
+    "prior": 0.239,
+    "adv": 0.761,
+    "ci": [
+     0.63,
+     0.87
+    ]
+   }
+  ],
+  "Task": [
+   {
+    "attacker": "bert",
+    "acc": 0.614,
+    "prior": 0.429,
+    "adv": 0.186,
+    "ci": [
+     0.1,
+     0.286
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.457,
+    "prior": 0.429,
+    "adv": 0.029,
+    "ci": [
+     -0.129,
+     0.186
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.5,
+    "prior": 0.429,
+    "adv": 0.071,
+    "ci": [
+     -0.071,
+     0.229
+    ]
+   }
+  ],
+  "RoleChange": [
+   {
+    "attacker": "bert",
+    "acc": 0.239,
+    "prior": 0.233,
+    "adv": 0.006,
+    "ci": [
+     -0.044,
+     0.05
+    ]
+   },
+   {
+    "attacker": "rgcn",
+    "acc": 0.233,
+    "prior": 0.233,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "attacker": "fusion",
+    "acc": 0.233,
+    "prior": 0.233,
+    "adv": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ }
+}
