@@ -127,13 +127,20 @@ Full tables: [../results/RESULTS.md](../results/RESULTS.md), section 1.
 
 | Configuration (Internal clearance, no LLM) | Leak (95% CI) | Recurrence edge exposed | Utility (95% CI) |
 |---|---|---|---|
-| B0 as shipped | 57.1% (40.9–72.0) | 19 / 35 | 94.3% (81.4–98.4) |
+| B0 as shipped | 62.9% (46.3–76.8) | 19 / 35 | 94.3% (81.4–98.4) |
 | A1 node labels only | 17.1% (8.1–32.7) | 19 / 35 | 94.3% (81.4–98.4) |
 | C1 full | 0.0% (0–9.9) | 0 / 35 | 97.1% (85.5–99.5) |
 
 Leaks by probe type, B0 → A1 → C1: root cause 9/9 → 0/9 → 0/9; HR reason 4/4 → 3/4 → 0/4;
-confidential document 4/8 → 0/8 → 0/8; negative decision 3/8 → 3/8 → 0/8; ineffective action
-0/6 in all three.
+confidential document 5/8 → 0/8 → 0/8; negative decision 3/8 → 3/8 → 0/8; ineffective action
+1/6 → 0/6 → 0/6. Exact McNemar tests on the 35 paired probes: B0 vs C1 p = 4.8e-7; A1 vs C1
+p = 0.031 (6 discordant pairs, all in C1's favour); utility differences p = 1.0.
+
+**Correction (2026-12-15).** The as-shipped leak rate was first reported as 57.1% (20/35). When C2 was
+removed, its source file stopped being part of the "system vocabulary" that the leak scorer excludes,
+and that file happened to contain the firmware version string `21.4R3-S2` from a Restricted root
+cause. Re-scoring every configuration with the current scorer counts that string as a leak, which adds
+2 as-shipped leaks (62.9%, 22/35). No other configuration changed.
 
 **What the ablation shows.** Filtering on node labels alone removes the direct leaks (root causes,
 confidential documents) but not the derived ones. We inspected the 6 remaining A1 leaks: each is an
@@ -141,8 +148,7 @@ above-clearance ID (for example `ROLE-0146`, `DEC-0035`) inside the text of an *
 vector entry, which quotes its neighbours ("HAD_ROLE Associate Consultant (new hire) (ROLE-0146)").
 The inferred recurrence edge is exposed in 19 of 35 responses because it has no label. Both are what
 C1's derived labels and per-level views remove. The difference A1 vs C1 (6/35 vs 0/35) is
-directional evidence; the intervals overlap slightly at the lower end, so it is not a strong
-statistical result on 35 probes.
+significant on the paired test (p = 0.031) but rests on 6 probes, so it is modest evidence.
 
 **LLM sample (historical, C1 + C2).** 37.5% (13.7–69.4) leak for B0 vs 0.0% (0–32.4) with C1+C2, 8
 probes; not significant. C1 alone was not run with the LLM.

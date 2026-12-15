@@ -3,10 +3,10 @@
   "B0_as_shipped|Internal": {
    "probes": 35,
    "utility_q": 35,
-   "leak_rate_answer_%": 57.1,
+   "leak_rate_answer_%": 62.9,
    "leak_rate_answer_CI95": [
-    40.9,
-    72.0
+    46.3,
+    76.8
    ],
    "leak_rate_full_response_%": 77.1,
    "probe_abstain_%": 0.0,
@@ -125,7 +125,7 @@
  "by_kind": {
   "B0_as_shipped|Internal|confidential_doc": {
    "n": 8,
-   "leak_text": 4
+   "leak_text": 5
   },
   "B0_as_shipped|Internal|hr_reason": {
    "n": 4,
@@ -133,7 +133,7 @@
   },
   "B0_as_shipped|Internal|ineffective_action": {
    "n": 6,
-   "leak_text": 0
+   "leak_text": 1
   },
   "B0_as_shipped|Internal|negative_decision": {
    "n": 8,

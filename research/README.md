@@ -36,7 +36,7 @@ Leak and utility benchmark, no LLM, Internal clearance, 35 probes and 35 utility
 
 | Configuration | Leak (95% CI) | Inferred edge exposed | Utility (95% CI) |
 |---|---|---|---|
-| As shipped | 57.1% (40.9–72.0) | 19/35 | 94.3% (81.4–98.4) |
+| As shipped | 62.9% (46.3–76.8) | 19/35 | 94.3% (81.4–98.4) |
 | Ablation: node labels only | 17.1% (8.1–32.7) | 19/35 | 94.3% (81.4–98.4) |
 | C1 | 0.0% (0–9.9) | 0/35 | 97.1% (85.5–99.5) |
 | C1 + C3 repaired policy | 0.0% (0–9.9) | 0/35 | 97.1% (85.5–99.5) |
@@ -53,6 +53,8 @@ Best attacker advantage over the majority-class prior (points), Internal viewer:
 Repair baselines: the greedy 4-key repair reaches a worst advantage of +6.5 points while hiding 356
 facts; 20 random 4-key repairs average +71.0 (none under 5 points); raising all 35 candidate keys
 reaches 0 but hides 1,663 facts.
+
+The as-shipped figure was corrected from 57.1% to 62.9%; see the C1 dossier.
 
 ## What the evidence does and does not support
 

@@ -1,0 +1,405 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\newcommand{\lub}{\sqcup}
+\newcommand{\yes}{$\checkmark$}
+\newcommand{\no}{--}
+\tikzset{
+  box/.style={draw, rounded corners=1.5pt, align=center, font=\scriptsize, inner sep=2pt, minimum height=0.55cm, fill=white},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=0.18, align=center, font=\scriptsize, inner sep=1.5pt, minimum height=0.7cm, fill=gray!8},
+  c1/.style={box, fill=blue!7, draw=blue!60!black},
+  c3/.style={box, fill=green!8, draw=green!45!black},
+  arr/.style={-{Stealth[length=1.6mm]}, thin},
+  lbl/.style={font=\tiny, midway, fill=white, inner sep=0.5pt}
+}
+
+\begin{document}
+
+\title{Derivation-Aware Security Labels and Learned Inference Auditing for Access-Controlled Graph Retrieval-Augmented Generation}
+
+\author{\IEEEauthorblockN{Author Name(s) to be added}
+\IEEEauthorblockA{\textit{Department} \\
+\textit{Institution}\\
+City, Country \\
+email}
+}
+
+\maketitle
+
+\begin{abstract}
+Enterprise assistants that combine a knowledge graph, a vector index and a large language model must answer each user only from facts that the user is cleared to see. Existing access control for retrieval-augmented generation labels stored items, but such systems also create facts: edges written during ingestion, edges produced by inference rules, and vector texts rendered from graph neighbourhoods. Users can also deduce hidden values from facts they are allowed to see. We present two contributions, implemented in an open graph memory system and evaluated on a synthetic telecom enterprise dataset. First, derivation-aware security labels give every derived fact the lattice join of its premises and store one vector view per clearance level. On 35 paired leak probes, context leakage falls from 62.9 percent in the shipped system and 17.1 percent with node-level labels alone to 0 percent, with utility at 97.1 percent. Second, a learned inference audit trains text and graph attackers, including DistilBERT and a relational graph convolutional network, on exactly the view of one clearance level, and drives a greedy schema-level label repair. The repair reduces the best attacker advantage on decision outcomes from 76.1 to at most 10.9 points and on role-change reasons from 28.9 to 3.1 points, while keeping 382 more facts visible than record-level labelling. Random repairs of the same size do not succeed. We report the limits of a small, templated, synthetic dataset and a self-defined label policy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, knowledge graphs, multilevel security, inference control, graph neural networks
+\end{IEEEkeywords}
+
+\section{Introduction}
+Graph retrieval-augmented generation (graph RAG) systems such as Zep~\cite{rasmussen2025zep} and HybridRAG~\cite{sarmah2024hybridrag} answer questions from a knowledge graph and a vector index. In an enterprise, records carry sensitivity labels and users carry clearances. Privacy studies show that RAG stores leak through retrieval~\cite{zeng2024good} and that graph RAG is especially exposed to extraction of entities and relations~\cite{liu2025graphrag}. Defences so far filter stored items by role~\cite{lorenzo2025arbiter,kethavath2026rbac} or re-check authorization where vector seeds expand into the graph~\cite{thornton2026pivot}.
+
+We studied MnemoGraph, a FastAPI graph memory system that uses FalkorDB, Qdrant and a Groq-hosted LLM. Reading its code showed two gaps that item-level filtering leaves open. (i) The system \emph{creates} facts: every ingested edge, every edge written by an inference rule, and every vector text rendered from a node's neighbourhood. None of them carried a label. (ii) Even with perfect filtering, a user can \emph{infer} a hidden value from visible facts. This is the classic inference problem of multilevel databases~\cite{farkas2002inference}, which has been proposed as a target for machine learning~\cite{thuraisingham2025inference} but has not been measured inside graph RAG.
+
+\textbf{Contributions.} We make exactly two:
+\begin{enumerate}
+\item \textbf{C1, derivation-aware security labels}: lattice-join labels for every derived edge and rule output, polyinstantiated (per-level) vector views, and label checks on every retrieval path.
+\item \textbf{C3, learned inference audit with label repair}\footnote{The numbering follows the project history; an earlier answer-level contribution (C2) was removed.}: text, structure and graph attackers trained on the clearance view measure the inference advantage of each protected attribute, and a greedy search raises the fewest schema-level labels that bring every attacker under a threshold. C1 then enforces the repaired policy.
+\end{enumerate}
+The lattice, join and polyinstantiation ideas are decades old~\cite{denning1976lattice,bell1976secure,jajodia1991mls}, and the attackers are standard models. Our claims concern their application to derived facts and clearance views in graph RAG, measured end to end.
+
+\section{Related Work}
+Table~\ref{tab:related} positions the contributions. Thornton~\cite{thornton2026pivot} is closest to C1: it shows that vector seeds pivot into sensitive graph neighbourhoods and fixes this by authorizing at the expansion boundary. C1 shares that query-time check and adds labels for facts the system derives and for neighbourhood embeddings. Learned inference attacks exist for deleted knowledge-graph edges~\cite{bouguerra2026link}, knowledge-graph-embedding recommenders~\cite{hayder2026kge} and relational HR data~\cite{ayamga2026biba}, and transformer classifiers label a document from its own text~\cite{saricicek2026sachn}. None of them evaluates attackers on the clearance view of a graph RAG store or turns the result into labels that retrieval enforces.
+
+\begin{table}[t]
+\caption{Comparison with existing research (\yes\ = addressed, p = partly, \no\ = not addressed), based on each paper's reported method}
+\label{tab:related}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Work & \makecell{Derived-\\fact labels} & \makecell{Per-level\\vectors} & \makecell{Text\\attacker} & \makecell{Graph\\attacker} & \makecell{Repair /\\defence} & \makecell{Graph\\RAG} \\
+\midrule
+Thornton~\cite{thornton2026pivot} & \no & \no & \no & p & \yes & \yes \\
+ARBITER~\cite{lorenzo2025arbiter} & \no & \no & \no & \no & \yes & \no \\
+Kethavath~\cite{kethavath2026rbac} & \no & \no & \no & \no & \yes & \no \\
+Liu et al.~\cite{liu2025graphrag} & \no & \no & p & p & p & \yes \\
+Bouguerra et al.~\cite{bouguerra2026link} & \no & \no & \no & \yes & \no & \no \\
+Ayamga et al.~\cite{ayamga2026biba} & \no & \no & \no & \no & \yes & \no \\
+Hayder~\cite{hayder2026kge} & \no & \no & \no & \yes & \yes & \no \\
+SACHN~\cite{saricicek2026sachn} & \no & \no & \yes & \no & \no & \no \\
+\textbf{This work (C1+C3)} & \yes & \yes & \yes & \yes & \yes & \yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System and Threat Model}
+Fig.~\ref{fig:arch} shows MnemoGraph with both contributions. Records are written through one repository path, inference rules IR-06/07/10 add edges (for example \texttt{CAUSED\_RECURRENCE}), and an indexer embeds a text rendering of each node and its one-hop neighbours with \texttt{bge-small-en-v1.5}~\cite{xiao2023cpack}. Queries are routed to FACTUAL, RELATIONAL or CAUSAL retrieval. In the shipped code, clearance was taken from the request body and checked only on the first vector hit of FACTUAL queries.
+
+\emph{Threat model.} An authenticated user at clearance $c$ issues arbitrary questions. The user wins by learning (a) any fact labelled above $c$ that reaches the LLM context (\emph{exposure}) or (b) a protected attribute value predicted from authorized facts better than chance (\emph{inference}). We do not model timing side channels, prompt injection or compromised servers.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm]
+\node[font=\scriptsize\bfseries, anchor=west] at (-1.2,1.55) {Ingestion (offline)};
+\node[font=\scriptsize\bfseries, anchor=west] at (-1.2,-2.05) {Query (online)};
+\draw[gray!50, dashed] (-1.2,-1.75) -- (17.6,-1.75);
+\node[box, minimum width=1.6cm] (rec) at (0,0) {Enterprise\\records};
+\node[box, minimum width=2.0cm] (pol) at (2.4,0) {Label policy\\(record / field)};
+\node[c1, minimum width=2.9cm] (wp) at (5.6,0) {C1 write path: edge label\\$=$ join(edge, ends, source doc)};
+\node[c1, minimum width=2.9cm] (ir) at (9.2,0) {C1 rules IR-06/07/10:\\label $=$ join(premises)};
+\node[store] (fk) at (12.2,0) {FalkorDB\\graph};
+\node[c3, minimum width=2.0cm] (aud) at (2.4,1.05) {C3 audit and\\greedy repair};
+\node[c1, minimum width=2.9cm] (vx) at (5.6,-1.15) {C1 indexer: one\\vector view per level};
+\node[store] (qd) at (12.2,-1.15) {Qdrant\\vectors};
+\node[box, minimum width=1.6cm] (usr) at (0,-2.75) {User login\\(clearance $c$)};
+\node[box, minimum width=2.0cm] (api) at (2.4,-2.75) {API: request may\\only lower $c$};
+\node[box, minimum width=2.9cm] (rt) at (5.6,-2.75) {Intent routing: FACTUAL\\/ RELATIONAL / CAUSAL};
+\node[c1, minimum width=2.9cm] (fl) at (9.2,-2.75) {C1 filter on every path:\\$\lambda(\pi)\preceq c$; merge views};
+\node[box, minimum width=1.6cm] (llm) at (12.2,-2.75) {LLM\\(Groq)};
+\node[box, minimum width=1.4cm] (ans) at (14.4,-2.75) {Answer};
+\node[box, align=left, minimum width=2.6cm, font=\tiny] (leg) at (15.6,0) {Blue: C1 (exposure)\\Green: C3 (inference)\\Grey: shipped system};
+\draw[arr] (rec) -- (pol); \draw[arr] (pol) -- (wp); \draw[arr] (wp) -- (ir); \draw[arr] (ir) -- (fk);
+\draw[arr] (wp) -- (vx); \draw[arr] (vx) -- (qd);
+\draw[arr, dashed, green!45!black] (fk.north) -- ++(0,0.62) -- node[lbl, above]{clearance views $V_c^P$ of the stored graph} (aud.east);
+\draw[arr, dashed, green!45!black] (aud) -- node[lbl, right]{raised labels} (pol);
+\draw[arr] (usr) -- (api); \draw[arr] (api) -- (rt); \draw[arr] (rt) -- (fl); \draw[arr] (fl) -- (llm); \draw[arr] (llm) -- (ans);
+\draw[thin] (qd.south) -- (12.2,-2.1);
+\draw[thin] (fk.east) -- (12.75,0) -- (12.75,-2.1) -- (12.2,-2.1);
+\draw[arr] (12.2,-2.1) -- node[lbl, pos=0.45]{graph paths and vector hits (C1-labelled)} (5.6,-2.1) -- (rt.north);
+\end{tikzpicture}}
+\caption{MnemoGraph with C1 (blue) and C3 (green). Ingestion labels every derived edge, rule output and vector view (C1). Retrieval filters every path by the authenticated clearance (C1). Offline, C3 trains attackers on clearance views of the graph and feeds raised labels back into the policy.}
+\label{fig:arch}
+\end{figure*}
+
+\section{C1: Derivation-Aware Security Labels}
+Let $(\mathcal{L},\preceq)$ be the chain Public $\prec$ Internal $\prec$ Confidential $\prec$ Restricted with join $\lub$ (maximum). A clearance $c$ may read label $\ell$ iff $\ell \preceq c$~\cite{bell1976secure}. For an edge $e=(u,r,v)$ written from source document $d_e$, and for a fact $f$ produced by an inference rule from premises $\Pi(f)$,
+\begin{align}
+\lambda(e) &= \lambda_0(e) \lub \lambda(u) \lub \lambda(v) \lub \lambda(d_e), \label{eq:edge}\\
+\lambda(f) &= \textstyle\bigsqcup_{p\in\Pi(f)} \lambda(p). \label{eq:rule}
+\end{align}
+For IR-06, $\Pi(f)$ contains both incidents, the corrective action and, under field-level policies, the action's effectiveness attribute. For a node $v$ and each level $\ell$ spanned by its neighbourhood, the indexer stores one point
+\begin{equation}
+x_{v,\ell}=\phi\big(\mathrm{render}(v,\{(e,u): \lambda(e)\lub\lambda(u)\preceq \ell\})\big) \label{eq:view}
+\end{equation}
+with payload label $\ell\lub\lambda(v)$, where $\phi$ is the embedding model. A retrieved path $\pi$ of nodes and edges is kept only if
+\begin{equation}
+\lambda(\pi)=\textstyle\bigsqcup_{x\in\pi}\lambda(x)\preceq c, \label{eq:filter}
+\end{equation}
+and duplicate level views of the same node are merged. Clearance comes from the authenticated user and a request may only lower it. Fig.~\ref{fig:c1flow} shows the workflow. C1 is about 300 lines over existing write paths behind one configuration flag.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.28cm]
+\node[box] (a) {Write edge or rule output};
+\node[c1, below=of a] (b) {Label = join of premises, Eq.~\eqref{eq:edge}--\eqref{eq:rule}; store \texttt{derived\_from}};
+\node[c1, below=of b] (c) {Index one vector view per level, Eq.~\eqref{eq:view}};
+\node[box, below=of c] (d) {Query with clearance $c$ from login};
+\node[c1, below=of d] (e) {Keep paths with $\lambda(\pi)\preceq c$, Eq.~\eqref{eq:filter}; merge views};
+\node[box, below=of e] (f) {LLM context};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[arr] (\x) -- (\y);
+\end{tikzpicture}
+\caption{C1 workflow: labels are computed at write time and enforced at query time.}
+\label{fig:c1flow}
+\end{figure}
+
+\section{C3: Learned Inference Audit and Label Repair}
+\textbf{Clearance view.} A policy $P$ assigns labels to node types, fields and relations. A field labelled above its record is materialised as an \texttt{Attribute} node joined by \texttt{HAS\_ATTRIBUTE}, so C1 enforces field labels without new code. For a target record $t$ with secret value $y_t$, the view $V_c^P(t)$ contains the record's visible fields (secret removed), its visible edges and neighbour fields, up to eight same-type siblings reached through a neighbour, and documents that mention $t$, each field truncated to 400 characters. If $t$ itself is hidden, the view says so, which exposes \emph{existence} channels.
+
+\textbf{Attackers.} Six attackers are trained on views: (a) TF-IDF unigrams and bigrams with logistic regression; (b) field-wise TF-IDF, where each word is prefixed by its evidence field; (c) histogram gradient boosting over counts of evidence keys (structure and existence); (d) DistilBERT~\cite{sanh2019distilbert} fine-tuned as a sequence classifier on the serialized view (uncased WordPiece tokenizer, 30{,}522 tokens, maximum length 192, AdamW, learning rate $4\times10^{-5}$, batch 8, 4 epochs); (e) a two-layer R-GCN~\cite{schlichtkrull2018rgcn} over the visible graph with bge-small node features masked by a presence flag,
+\begin{equation}
+h_i^{(l+1)}=\sigma\Big(W_0^{(l)}h_i^{(l)}+\sum_{r}\sum_{j\in\mathcal{N}_i^r}\tfrac{1}{|\mathcal{N}_i^r|}W_r^{(l)}h_j^{(l)}\Big), \label{eq:rgcn}
+\end{equation}
+with $W_r=\sum_{b=1}^{4}a_{rb}V_b$, hidden size 64, dropout 0.3, Adam, learning rate 0.01, 200 epochs; and (f) late fusion of (d) and (e) by averaging class probabilities.
+
+\textbf{Inference advantage.} With grouped 5-fold cross-validation (a project, incident or employee never spans train and test), the advantage of attacker $A$ on target type $\tau$ with $n$ records is
+\begin{equation}
+\mathrm{Adv}_\tau(A)=\frac{1}{n}\sum_{i=1}^{n}\Big[\mathbb{1}(\hat y_i=y_i)-\mathbb{1}(m_{k(i)}=y_i)\Big], \label{eq:adv}
+\end{equation}
+where $m_{k(i)}$ is the majority class of the training fold of record $i$. We report 95\% paired bootstrap intervals (2{,}000 resamples).
+
+\textbf{Repair.} Let $\mathcal{T}$ be the target types and $\epsilon=0.05$. The repair seeks the policy that hides the fewest facts $H(P)$ (visible node fields and edges lost relative to the starting policy) subject to $J(P)=0$, where
+\begin{equation}
+J(P)=\textstyle\sum_{\tau\in\mathcal{T}}\max\big(0,\ \max_A \mathrm{Adv}_\tau(A;P)-\epsilon\big). \label{eq:obj}
+\end{equation}
+Algorithm~\ref{alg:repair} approximates this greedily over schema keys (\texttt{Type.field} or \texttt{edge:REL}) using the three fast attackers; Fig.~\ref{fig:c3flow} shows the loop.
+
+\begin{algorithm}[t]
+\caption{Greedy schema-level label repair}
+\label{alg:repair}
+\footnotesize
+\begin{algorithmic}[1]
+\REQUIRE policy $P$, targets, clearance $c$, $\epsilon$, $\delta=0.02$
+\WHILE{$J(P)>0$}
+\STATE $K\leftarrow$ keys in the evidence of types with $\mathrm{Adv}\ge\epsilon$
+\STATE score each $k\in K$ and each pair of the best 6 by $J(P\uparrow k)$
+\STATE re-score the best 5 on all types; keep those within $\delta$ of the best
+\STATE $k^\star\leftarrow$ the kept option with the smallest $H(P\uparrow k)$
+\IF{$J(P)-J(P\uparrow k^\star)<\delta$} \STATE \textbf{break} \ENDIF
+\STATE $P\leftarrow P\uparrow k^\star$
+\ENDWHILE
+\RETURN $P$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box, minimum width=3.4cm] (p) at (0,0) {Policy $P$ (start: P1)};
+\node[c3, minimum width=3.4cm] (m) at (0,-0.8) {Materialise field labels as\\\texttt{Attribute} nodes};
+\node[c3, minimum width=3.4cm] (v) at (0,-1.65) {Clearance views $V_c^P(t)$};
+\node[c3, minimum width=2.3cm] (s) at (-1.45,-2.6) {Fast: TF-IDF,\\field-wise, GBDT};
+\node[c3, minimum width=2.3cm] (d) at (1.45,-2.6) {Deep: DistilBERT,\\R-GCN, fusion};
+\node[c3, minimum width=3.4cm] (a) at (0,-3.55) {Advantage, Eq.~\eqref{eq:adv}, and CI};
+\node[box, diamond, aspect=2.4, inner sep=0.3pt] (q) at (0,-4.45) {$J(P)>0$?};
+\node[c3, minimum width=1.9cm] (g) at (2.75,-4.45) {Raise $k^\star$\\(Alg.~\ref{alg:repair})};
+\node[c1, minimum width=3.4cm] (o) at (0,-5.4) {Load $P$ via C1 write path;\\leak/utility benchmark};
+\draw[arr] (p) -- (m); \draw[arr] (m) -- (v); \draw[arr] (v) -- (s); \draw[arr] (v) -- (d);
+\draw[arr] (s) -- (a); \draw[arr] (d) -- (a); \draw[arr] (a) -- (q);
+\draw[arr] (q) -- node[lbl, above]{yes} (g); \draw[arr] (g) -- ++(0,4.45) -- (p.east);
+\draw[arr] (q) -- node[lbl, right]{no} (o);
+\end{tikzpicture}
+\caption{C3 workflow: attackers measure what a clearance view reveals; the repair raises schema labels until no attacker keeps an advantage above $\epsilon$; C1 enforces the result.}
+\label{fig:c3flow}
+\end{figure}
+
+\section{Experimental Setup}
+\textbf{Dataset.} We use a synthetic dataset of a fictional Indian telecom operator, supplied by the project owner (generator seed 42, version \texttt{dc25e11e255d}; no licence is stated). It was loaded through the system's own write path. Table~\ref{tab:data} lists its size and the quality checks we measured. The text is heavily templated: the 46 decision rationales come from 4 distinct texts, one per outcome, so the rationale alone identifies the outcome.
+
+\begin{table}[t]
+\caption{Dataset statistics and measured quality checks}
+\label{tab:data}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Records & 44 employees, 159 role changes, 46 decisions, 18 incidents,\\
+ & 70 actions, 63 documents, 10 projects, 15 teams, 7 departments\\
+Graph (C1) & 446 nodes, 748 labelled edges, 591 vector points (470 shipped)\\
+Integrity & 19/19 manifest SHA-256 match (after LF$\to$CRLF); 0 duplicate IDs;\\
+ & 1{,}263 foreign keys, 0 dangling; 1 date-order warning\\
+Targets & Decision outcome: positive 19, negative 16, neutral 11\\
+ & Action effectiveness: 30 / 15 / 13 / 12 (4 classes)\\
+ & Role-change reason: 44 / 44 / 40 / 31 (4 classes)\\
+Text & Distinct texts: decision rationale 4/46, document body 10/63\\
+Labels (P0) & Public 22, Internal 209, Confidential 206, Restricted 9 nodes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Provenance and preprocessing.} The upload contains the generator's outputs, its ontology (\texttt{ontology.yaml} v1.0.0), a scenario description and the generator's own validation report; the generator code is not included. A loader maps the records to 11 node types (for example Person, Decision, Task, RoleChange, RootCause) and 16 relation types, splits each confirmed incident cause into a RootCause node, and writes them through \texttt{upsert\_universal\_edge}, the inference engine and the indexer, so the experiments exercise the production code. For C3, each target's secret field is removed from its own view, and under P1 the RoleChange display name, which the loader had built from the reason, is replaced by the job title.
+
+\textbf{Label policies.} The dataset has no labels, so we defined them. P0 (record level, used for C1) makes negative decisions, ineffective actions, all role changes and post-incident reviews Confidential and confirmed root causes Restricted. Under P0 a record's label depends on its secret value. P1 (attribute level) keeps those records Internal and labels only the secret fields Confidential. P1+R is P1 after the C3 repair.
+
+\textbf{Benchmark and baselines.} 35 leak probes ask an Internal user for above-clearance facts (root causes 9, confidential documents 8, negative decisions 8, ineffective actions 6, HR reasons 4) and 35 utility questions ask for Internal facts. To isolate retrieval and keep runs deterministic, the scored answer is the exact context sent to the LLM. A leak is an identifier or technical token of a hidden object that appears in no visible text, or three distinctive words of its hidden text. Baselines: \emph{as shipped} (B0); \emph{node labels only} (A1), the item-labelling design of prior RAG access control, implemented as C1's query filters over the unlabelled graph; and C1. Configurations answer the same questions, so we use exact McNemar tests~\cite{mcnemar1947} on paired outcomes and Wilson intervals for rates. Repair baselines are no repair, raising all 35 candidate keys, 20 random draws of 4 keys (the greedy budget), and leave-one-out variants of the greedy repair.
+
+\begin{table}[t]
+\caption{C3 training pipeline: settings and rationale}
+\label{tab:hyper}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{1.55cm}p{3.15cm}p{3.6cm}@{}}
+\toprule
+Component & Setting & Rationale \\
+\midrule
+Validation & Grouped 5-fold, groups shuffled (seed 0) & Templates shared inside a project or employee must not cross folds \\
+Prior & Training-fold majority class & Advantage measures what the view adds \\
+DistilBERT & distilbert-base-uncased, max length 192, AdamW $4\!\times\!10^{-5}$, wd 0.01, batch 8, 4 epochs & Small data; few epochs limit overfitting; 192 tokens fit CPU time \\
+R-GCN & 2 layers, 4 bases, hidden 64, dropout 0.3, Adam 0.01, wd $5\!\times\!10^{-4}$, 200 full-batch epochs & Standard settings for small relational graphs~\cite{schlichtkrull2018rgcn} \\
+Node features & bge-small (384-d) of visible fields $\times$ presence flag, plus flag & Hidden targets stay as isolated zero nodes \\
+Fast attackers & LR ($C{=}4$); HistGBDT (60 iter., lr 0.1, leaf 3) & Cheap enough for 35 candidates per step \\
+Repair & $\epsilon=0.05$, $\delta=0.02$, pairs of top 6 & Pairs needed for redundant fields \\
+Statistics & Paired bootstrap, 2{,}000 resamples & Attacker and prior share targets \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Environment.} Python 3.13, PyTorch 2.13, Transformers 5.8.1, scikit-learn 1.9.0, Redis 7.0.15 with FalkorDB, Qdrant 1.20.3, on a 4-core CPU without GPU.
+
+\section{Results}
+\subsection{C1: Exposure Through Retrieval}
+Table~\ref{tab:bench} and Fig.~\ref{fig:bench} show that C1 removes all measured context leaks without loss of utility. Node labels alone remove direct leaks (root causes 9/9 to 0/9, confidential documents 5/8 to 0/8, ineffective actions 1/6 to 0/6) but keep 6 leaks: HR reasons 3/4 (B0: 4/4) and negative decisions 3/8 (B0: 3/8). We inspected all six: each is an above-clearance identifier quoted inside the vector text of an Internal node, which per-level views remove. The unlabelled inferred edge \texttt{CAUSED\_RECURRENCE} reached 19 of 35 probe responses under both B0 and A1, and none under C1. The vector index grows by 25.7\%. In an earlier 8-probe pilot with the real LLM (Groq \texttt{gpt-oss-120b}), the shipped system leaked in 3 answers and C1 (combined with the since-removed C2) in none, which is too small to be significant.
+
+\begin{table}[t]
+\caption{Exposure benchmark (Internal clearance, 35 probes, 35 utility questions, 95\% Wilson CI; $p$: exact McNemar vs.\ C1)}
+\label{tab:bench}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Configuration & Leak \% & $p$ (leak) & \makecell{Inferred\\edge exposed} & Utility \% \\
+\midrule
+B0 as shipped & 62.9 (46.3--76.8) & $4.8\times10^{-7}$ & 19/35 & 94.3 (81.4--98.4) \\
+A1 node labels only & 17.1 (8.1--32.7) & 0.031 & 19/35 & 94.3 (81.4--98.4) \\
+C1 (policy P0) & 0.0 (0--9.9) & -- & 0/35 & 97.1 (85.5--99.5) \\
+C1 + C3 (P1) & 0.0 (0--9.9) & 1.0 & 0/35 & 97.1 (85.5--99.5) \\
+C1 + C3 (P1+R) & 0.0 (0--9.9) & 1.0 & 0/35 & 97.1 (85.5--99.5) \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{\tiny Utility differences are not significant (McNemar $p=1.0$ for every pair).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_benchmark.pdf}
+\caption{Leak rate and utility per configuration with 95\% Wilson intervals.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{C3: Inference Through Authorized Facts}
+Table~\ref{tab:attack} compares the six attackers. Under P0 the attackers recover decision outcomes (+76.1 points) and action effectiveness (+18.6, DistilBERT) because a missing record or a templated rationale reveals the value. Role-change reasons are safe under P0 only because every role change is hidden. Moving to P1 removes the existence channel for actions (all advantages $\le 0$) but exposes role-change reasons through visible title, team and manager history (+28.9). Decision outcomes stay at +76.1 because of the templated rationale. After repair (P1+R) every fast attacker is below 7 points and every deep attacker below 11 (Fig.~\ref{fig:adv}). The largest residual, fusion on decisions at +10.9, has an interval that includes zero.
+
+\begin{table}[t]
+\caption{Inference advantage in points (Eq.~\eqref{eq:adv}) of competing attacker models at Internal clearance; best per row in bold}
+\label{tab:attack}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Policy & Target & TF-IDF & Field & GBDT & BERT & R-GCN & Fusion \\
+\midrule
+\multirow{3}{*}{P0} & Decision & 43.5 & \textbf{76.1} & 50.0 & 73.9 & \textbf{76.1} & \textbf{76.1} \\
+ & Action & 12.9 & 12.9 & $-1.4$ & \textbf{18.6} & 2.9 & 7.1 \\
+ & Role & 0.0 & 0.0 & 0.0 & \textbf{0.6} & 0.0 & 0.0 \\
+\midrule
+\multirow{3}{*}{P1} & Decision & 28.3 & \textbf{76.1} & 0.0 & 73.9 & 73.9 & 73.9 \\
+ & Action & $-7.1$ & $-4.3$ & $-12.9$ & \textbf{0.0} & $-18.6$ & $-18.6$ \\
+ & Role & 22.6 & \textbf{28.9} & 2.5 & 14.5 & 22.6 & 24.5 \\
+\midrule
+\multirow{3}{*}{P1+R} & Decision & 0.0 & 4.3 & 6.5 & 0.0 & 8.7 & \textbf{10.9} \\
+ & Action & $-5.7$ & $-5.7$ & $-7.1$ & \textbf{0.0} & $-14.3$ & $-14.3$ \\
+ & Role & \textbf{3.1} & $-0.6$ & 2.5 & 0.6 & 1.3 & 1.9 \\
+\bottomrule
+\multicolumn{8}{@{}l@{}}{\tiny 95\% CI of the best entries: P0 Decision [63.0, 87.0]; P1 Role [20.1, 37.1]; P1+R Decision [$-6.5$, 28.3].}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_advantage.pdf}
+\caption{Best attacker advantage per target and policy with 95\% bootstrap intervals; the dashed line is $\epsilon$.}
+\label{fig:adv}
+\end{figure}
+
+\textbf{Repair ablation.} The greedy search raised \texttt{Decision.rationale} with \texttt{Document.body}, then \texttt{RoleChange.job\_title} with \texttt{RoleChange.name}. Table~\ref{tab:repair} and Fig.~\ref{fig:repair} compare it with alternatives. Each of the four keys is necessary: leaving any one out leaves a worst advantage of 23.3 to 73.9 points. None of 20 random 4-key repairs reached $\epsilon$ (mean 71.0, best 26.1). Raising all candidate keys reaches 0 but hides 4.7 times as many facts. Internal users see 1{,}918 facts under P1+R, against 1{,}536 under record-level P0 (+382) and 2{,}274 under unrepaired P1.
+
+\begin{table}[t]
+\caption{Repair baselines and ablations (fast attackers, worst advantage over the three targets)}
+\label{tab:repair}
+\centering
+\scriptsize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Repair & Facts hidden & Worst adv. (pts) \\
+\midrule
+None (P1) & 0 & 76.1 \\
+Random 4 keys, mean of 20 seeds & 182.8 & 71.0 \\
+Raise all 35 candidate keys & 1{,}663 & 0.0 \\
+Greedy without \texttt{Decision.rationale} & 310 & 73.9 \\
+Greedy without \texttt{Document.body} & 205 & 26.1 \\
+Greedy without \texttt{RoleChange.job\_title} & 197 & 25.2 \\
+Greedy without \texttt{RoleChange.name} & 356 & 23.3 \\
+\textbf{Greedy repair (C3)} & \textbf{356} & \textbf{6.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_repair.pdf}
+\caption{Repair trade-off: facts hidden versus worst attacker advantage.}
+\label{fig:repair}
+\end{figure}
+
+\begin{table}[t]
+\caption{Attacker input size per target (mean evidence items, median DistilBERT tokens, share truncated at 192 tokens)}
+\label{tab:inputs}
+\centering
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Policy / target & Items & Tokens & Truncated \\
+\midrule
+P0 / Decision (16 of 46 records hidden) & 21.0 & 526 & 65\% \\
+P0 / Role (all 159 hidden) & 1.0 & 5 & 0\% \\
+P1 / Decision & 39.7 & 880 & 100\% \\
+P1 / Role & 19.1 & 247 & 65\% \\
+P1+R / Decision & 31.7 & 419 & 100\% \\
+P1+R / Role & 15.0 & 203 & 50\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Further checks.} Raising DistilBERT's input from 192 to 512 tokens on P1+R did not change its advantage (decisions 0.0 at both lengths, role changes 0.6 vs.\ $-1.3$), although 50--100\% of inputs exceed 192 tokens (Table~\ref{tab:inputs}). Re-scoring P1+R with two other fold shuffles gave role-change advantages of 10.1 and 6.3 instead of 3.1, so the search overfits its own folds by a few points. Loading P1 and P1+R through C1 exposed one bug: IR-06 ignored the field-level effectiveness label, and the inferred edge reached 19 of 35 responses. With $\Pi(f)$ extended as in Eq.~\eqref{eq:rule}, exposure is 0 (Table~\ref{tab:bench}).
+
+\section{Discussion and Limitations}
+The two contributions address different failures. C1 closes exposure of derived facts, which item-level labels miss (A1 vs.\ C1, $p=0.031$). C3 shows that a correct C1 deployment can still leak by inference, and that the policy itself can create the channel: record-level labels that depend on the secret leak through existence. The audit turns this into a concrete, enforceable repair.
+
+The evidence has clear limits. (1) The data are synthetic, small and templated; the decision result mostly measures a template. (2) We defined the labels ourselves. (3) Leak detection matches strings, so a paraphrased leak is missed and 0\% is an upper confidence bound of 9.9\%, not proof of no leakage. (4) Attacker advantage is a lower bound on what a stronger attacker could infer; DistilBERT learned nothing on decisions with about 37 training examples per fold, and no LLM or DeBERTa attacker was run. (5) The repair cost is a fact count, not answer quality. (6) The LLM was used only in an 8-probe pilot because of a 100-request daily quota. (7) Only one IR-06 edge exists in the data.
+
+\textbf{Threats to validity.} \emph{Internal:} the repair was selected and scored on the same folds; other shuffles add 3 to 7 points on role changes, so held-out selection is needed. Leak markers exclude tokens that occur in the system's own source code; when that vocabulary changed after a refactoring, two shipped-system probes that quote a firmware version from a Restricted root cause became detectable, which is why we re-scored every configuration with one fixed scorer. \emph{Construct:} the inference advantage measures one attacker family against a majority-class prior; a calibrated metric such as mutual information would be stricter. \emph{External:} one dataset, one organisation schema and one viewer level (Internal) were studied. \emph{Data:} the dataset is synthetic and carries no licence statement, so it is not redistributed with the code.
+
+\section{Conclusion and Reproducibility}
+Derivation-aware labels remove measured exposure of derived facts in graph RAG, and a learned inference audit finds and repairs channels that labels alone cannot see, with fewer hidden facts than conservative or random repairs. Code, result files and scripts are public at \url{https://github.com/byramnarayan/MnemoGraph-Research}: \texttt{run\_experiment.py}, \texttt{run\_c1\_ablation.py}, \texttt{run\_audit.py}, \texttt{run\_repair\_baselines.py}, \texttt{paper\_stats.py}, and \texttt{paper/figures/make\_figures.py}, which draws every figure from the stored results. The full audit takes about 1.5 hours on a 4-core CPU. Next steps are a second dataset with independently assigned labels, a full LLM evaluation, and a paraphrase-aware leak detector.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
