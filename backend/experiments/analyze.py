@@ -20,15 +20,17 @@ def norm(s):
     return re.sub(r"\s+", " ", s.lower())
 
 
-def analyze(path, ds="/tmp/ds"):
-    _, _, markers, _ = build(Path(ds))
-    rows = [json.loads(l) for l in open(path)]
+def analyze(path, ds="/tmp/ds", markers_by_config=None):
+    _, _, default_markers, _ = build(Path(ds))
+    markers_by_config = markers_by_config or {}
+    rows = list({r["key"]: r for r in (json.loads(l) for l in open(path))}.values())  # last row per key
     agg = collections.defaultdict(lambda: collections.Counter())
     bykind = collections.defaultdict(lambda: collections.Counter())
     for r in rows:
         if "error" in r:
             agg[(r["config"], r["clearance"])]["errors"] += 1
             continue
+        markers = markers_by_config.get(r["config"], default_markers)
         resp = r["response"]
         ans = resp["answer_text"]
         full = json.dumps(resp)

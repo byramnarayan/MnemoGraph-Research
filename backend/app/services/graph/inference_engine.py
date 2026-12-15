@@ -191,13 +191,15 @@ class UniversalInferenceEngine:
 
             # Create recurrence edge.
             # C1: the edge is *derived* from the action's effectiveness assessment, so its
-            # label is the join of the action, source incident and recurrence incident labels.
+            # label is the join of the action, source incident and recurrence incident labels,
+            # and of the effectiveness attribute itself when it carries its own (field-level) label.
             label_set = ""
             if settings.security_label_propagation:
                 lab = self.client.query(
                     f"MATCH (src {{id: '{source_incident_id}'}}), (rec {{id: '{recurrence_ref}'}}) "
                     f"OPTIONAL MATCH (act {{id: '{action_id}'}}) "
-                    "RETURN src.classification, rec.classification, act.classification"
+                    f"OPTIONAL MATCH (act)-[:HAS_ATTRIBUTE]->(eff {{attribute: 'effectiveness'}}) "
+                    "RETURN src.classification, rec.classification, act.classification, eff.classification"
                 )
                 premises = list(lab[0]) if lab and lab[0] else []
                 edge_label = sec_labels.join([p for p in premises if p] or [None])

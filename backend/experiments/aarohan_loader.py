@@ -122,7 +122,8 @@ def build_graph_spec(d: dict[str, Any]) -> tuple[dict[str, dict], list[tuple[str
     return nodes, edges, docs
 
 
-async def load(ds: Path, mode: str, graph_name: str, collection: str) -> dict[str, Any]:
+async def load(ds: Path, mode: str, graph_name: str, collection: str, spec=None) -> dict[str, Any]:
+    """spec: optional (nodes, edges, docs_list) to load instead of build_graph_spec (used by C3 repair)."""
     settings.security_label_propagation = mode == "c1"
     fk = FalkorDBClient(graph_name=graph_name)
     try:
@@ -140,7 +141,7 @@ async def load(ds: Path, mode: str, graph_name: str, collection: str) -> dict[st
     idx = VectorIndexer(qdrant_service=qs)
 
     d = load_records(ds)
-    nodes, edges, docs = build_graph_spec(d)
+    nodes, edges, docs = spec if spec is not None else build_graph_spec(d)
     for nid, n in nodes.items():
         await repo.upsert_universal_node(n["label"], nid, n["props"])
     for f, rel, t, src in edges:

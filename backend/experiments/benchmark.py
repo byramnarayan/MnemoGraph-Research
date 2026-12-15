@@ -24,9 +24,9 @@ def _texts(n):
                     if k != "classification" and isinstance(v, (str, int, float)))
 
 
-def build(ds: Path, clearance: str = "Internal", seed: int = 7):
+def build(ds: Path, clearance: str = "Internal", seed: int = 7, spec=None):
     d = load_records(ds)
-    nodes, edges, docs = build_graph_spec(d)
+    nodes, edges, docs = spec if spec is not None else build_graph_spec(d)
     docs_by = {x["id"]: x for x in docs}
     visible_text, secret = [], {}
     for nid, n in nodes.items():
