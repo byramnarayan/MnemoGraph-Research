@@ -110,12 +110,16 @@ class AnswerResponse(BaseModel):
     timeline_events: list[dict[str, Any]] = Field(default_factory=list)
     decision_summaries: list[dict[str, Any]] = Field(default_factory=list)
     forecast_result: dict[str, Any] | None = None
+    # C2: clearance-bounded claim attribution
+    claim_trace: list[dict[str, Any]] = Field(default_factory=list)
+    attribution_summary: dict[str, Any] | None = None
 
 
 class ContextAnswerRequest(BaseModel):
     query: str = Field(..., min_length=2)
     entity_id: str = Field(..., description="Entity ID to explain context for (e.g. decision ID, document ID)")
     user_id: str | None = None
+    classification_clearance: str | None = None
 
 
 class LLMAnswerRequest(BaseModel):

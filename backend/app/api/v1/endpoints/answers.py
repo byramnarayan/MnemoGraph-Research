@@ -12,12 +12,23 @@ router = APIRouter()
 answer_service = AnswerService()
 
 
+def effective_clearance(user, requested: str | None) -> str:
+    """Clearance comes from the authenticated user, never from the request body; a request may
+    only LOWER it (e.g. to preview what a less-cleared colleague would see)."""
+    from app.services import security as sec_labels
+    user_level = sec_labels.normalize(getattr(user, "clearance_level", None))
+    if requested and sec_labels.rank(requested) < sec_labels.rank(user_level):
+        return sec_labels.normalize(requested)
+    return user_level
+
+
 @router.post("", response_model=AnswerResponse)
 async def get_answer(
     req: AnswerRequest,
     current_user: CurrentUser,
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
+    req.classification_clearance = effective_clearance(current_user, req.classification_clearance)
     try:
         return await answer_service.generate_answer(
             db=db,
@@ -34,6 +45,7 @@ async def get_context_answer(
     current_user: CurrentUser,
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
+    req.classification_clearance = effective_clearance(current_user, getattr(req, "classification_clearance", None))
     try:
         return await answer_service.generate_context_answer(
             db=db,

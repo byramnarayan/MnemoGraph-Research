@@ -53,11 +53,13 @@ async def search_and_answer(
         effective_query = mem_ctx.get("expanded_query", req.query)
 
         # Step 2 & 3 & 4: Execute retrieval-first synthesis
+        from app.api.v1.endpoints.answers import effective_clearance
         augmented_req = AnswerRequest(
             query=effective_query,
             project_id=req.project_id,
             workspace_id=req.workspace_id,
             limit=req.limit,
+            classification_clearance=effective_clearance(current_user, None),
         )
         answer_res = await answer_service.generate_answer(
             db=db,

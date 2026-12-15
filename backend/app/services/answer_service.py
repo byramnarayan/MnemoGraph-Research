@@ -216,6 +216,8 @@ class AnswerService:
             timeline_events=ukgoe_res.timeline_events,
             decision_summaries=ukgoe_res.decision_summaries,
             forecast_result=ukgoe_res.forecast_result,
+            claim_trace=ukgoe_res.claim_trace,
+            attribution_summary=ukgoe_res.attribution_summary,
         )
 
     async def generate_context_answer(
@@ -228,13 +230,21 @@ class AnswerService:
         cypher = f"MATCH (n {{id: '{req.entity_id}'}}) RETURN labels(n), properties(n)"
         rows = self.falkordb.query(cypher)
         ent_desc = f"Entity {req.entity_id}"
+        clearance = getattr(req, "classification_clearance", None) or "Internal"
         if rows and rows[0]:
             lbl = rows[0][0][0] if rows[0][0] else "Entity"
-            ent_desc = f"{lbl} {req.entity_id}: {rows[0][1]}"
+            props = rows[0][1] or {}
+            # C1: the entity's properties are injected into the query text (which C2 treats as
+            # user-supplied), so they must be withheld if the reader is not cleared for the node.
+            if _settings.security_label_propagation and not sec_labels.dominates(clearance, props.get("classification")):
+                ent_desc = f"Entity {req.entity_id}"
+            else:
+                ent_desc = f"{lbl} {req.entity_id}: {props}"
 
         answer_req = AnswerRequest(
             query=f"{req.query}. Entity Context: {ent_desc}",
             user_id=req.user_id,
+            classification_clearance=clearance,
         )
         return await self.generate_answer(db=db, req=answer_req, current_user_email=current_user_email)
 
