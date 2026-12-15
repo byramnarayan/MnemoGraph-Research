@@ -29,7 +29,7 @@ async def main():
     rnd = random.Random(3)
     rows = [json.loads(l) for l in open("experiments/results/responses_nollm.jsonl")]
     rows = [r for r in rows if r["config"] == "C1_only" and r["clearance"] == "Internal" and r["qid"].startswith("U-")]
-    d = load_records(Path("/tmp/ds"))
+    d = load_records(Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/ds"))
     nodes, _, docs = build_graph_spec(d)
     secrets = [(nid, n) for nid, n in nodes.items() if n["cls"] in ("Confidential", "Restricted") and n["label"] in ("RootCause", "Decision", "Task")]
     golds_by_kind = {}
